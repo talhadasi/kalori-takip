@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kıvam — Kalori Takibi</title>
+<meta name="description" content="Kişisel kalori hedefi, yemek kaydı ve günlük takip.">
+<meta name="theme-color" content="#3D7A5A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23F4F7F2' stroke='%233D7A5A' stroke-width='4'/%3E%3Cpath d='M32 18v14l10 6' stroke='%233D7A5A' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23E07A5F'/%3E%3Cpath d='M44 20c2-4 6-5 8-4-1 4-4 7-8 8' fill='%237FB069'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F8F4; --bg2:#EDF3EC; --card:#FFFFFF; --card2:#FBFCFA;
+  --ink:#1F2E26; --muted:#6A7A70; --line:#DCE6DD;
+  --acc:#3D7A5A; --acc2:#2F6349; --accSoft:#E7F1EA;
+  --warm:#E07A5F; --warmSoft:#FBEAE6;
+  --gold:#D4A24C; --goldSoft:#FBF3E2;
+  --ok:#3D8B63; --bad:#D9655B; --badSoft:#FBEAE8;
+  --shadow:0 8px 28px rgba(45,70,55,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:
+  radial-gradient(ellipse 900px 500px at -5% -10%, #DCEADF 0%, transparent 60%),
+  radial-gradient(ellipse 700px 420px at 100% 0%, #F6EBDD 0%, transparent 55%),
+  linear-gradient(180deg,var(--bg),#F3F6F2 60%, #EFF4EE);
+  min-height:100vh; line-height:1.45;}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.shell{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;flex:none;color:var(--acc)}
+.brand h1{font-family:"Fraunces",Georgia,serif;font-size:1.9rem;line-height:1;margin:0;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--muted);box-shadow:0 2px 6px rgba(45,70,55,.04)}
+.chip strong{color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:.92rem;transition:transform .08s ease, box-shadow .15s ease, background .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(61,122,90,.22)}
+.btn-primary:hover{background:var(--acc2)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn-ghost:hover{background:#F3F6F3;color:var(--ink)}
+.btn-sm{padding:8px 12px;font-size:.84rem;border-radius:10px}
+.btn-danger{background:var(--badSoft);color:#B84F47;border:1px solid #F2D6D4}
+
+/* Auth */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.auth-card{width:min(980px,100%);display:grid;grid-template-columns:1.05fr .95fr;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+.auth-hero{padding:42px 38px;background:
+  radial-gradient(ellipse 500px 300px at 20% 10%, #DDEADF 0%, transparent 70%),
+  radial-gradient(ellipse 300px 260px at 80% 80%, #FBECD9 0%, transparent 70%),
+  linear-gradient(180deg,#F4F8F4,#EDF3EC);display:flex;flex-direction:column;justify-content:center;min-height:420px}
+.auth-hero .logo{width:58px;height:58px;margin-bottom:18px}
+.auth-hero h2{font-family:"Fraunces",Georgia,serif;font-size:2.5rem;line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.auth-hero h2 span{color:var(--acc)}
+.auth-hero p{color:var(--muted);font-size:1.02rem;max-width:360px;margin:0 0 28px}
+.hero-points{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.hero-point{display:flex;gap:12px;align-items:flex-start;font-size:.92rem;color:#4E5F56}
+.hero-point .dot{width:28px;height:28px;border-radius:9px;background:#fff;border:1px solid #D7E5DA;display:flex;align-items:center;justify-content:center;flex:none;font-size:.85rem}
+.auth-panel{padding:42px 36px;display:flex;flex-direction:column;justify-content:center}
+.auth-panel h3{margin:0 0 6px;font-size:1.5rem;font-family:"Fraunces",Georgia,serif;font-weight:800}
+.auth-panel .sub{color:var(--muted);margin:0 0 22px;font-size:.94rem}
+.tabs{display:flex;gap:4px;background:#F3F6F3;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px}
+.tab{flex:1;border:0;background:transparent;padding:10px 10px;border-radius:9px;font-weight:700;font-size:.9rem;color:var(--muted)}
+.tab.active{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.84rem;font-weight:700;margin-bottom:6px;color:#3E4D45}
+.field input,.field select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #D5E1D8;background:#FBFCFA;font-size:.95rem;outline:none;transition:border .15s, box-shadow .15s}
+.field input:focus,.field select:focus{border-color:#9FC2AE;box-shadow:0 0 0 4px rgba(61,122,90,.08)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.error{background:var(--badSoft);color:#B44E46;padding:10px 12px;border-radius:10px;font-size:.86rem;margin-bottom:14px;border:1px solid #F2D6D4;display:none}
+.error.show{display:block}
+.auth-submit{width:100%;padding:13px 16px;font-size:.96rem;margin-top:6px}
+.auth-switch{margin-top:16px;font-size:.86rem;color:var(--muted);text-align:center}
+.auth-switch button{background:none;border:0;color:var(--acc);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:860px){.auth-card{grid-template-columns:1fr}.auth-hero{min-height:auto;padding:30px 24px}.auth-hero h2{font-size:2rem}.auth-panel{padding:28px 24px}}
+@media (max-width:480px){.field-row{grid-template-columns:1fr}}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 8px rgba(45,70,55,.04)}
+.card-pad{padding:20px}
+.card-title{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title .subtle{font-weight:600;letter-spacing:0;text-transform:none;color:#8A9890;font-size:.8rem}
+
+/* Ring */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 6px}
+.ring{width:220px;height:220px;position:relative;display:flex;align-items:center;justify-content:center}
+.ring svg{width:220px;height:220px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#E8EFE9;stroke-width:14}
+.ring-fg{fill:none;stroke:var(--acc);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .6s ease, stroke .3s ease}
+.ring-fg.over{stroke:var(--warm)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-center .big{font-family:"Fraunces",Georgia,serif;font-size:2.4rem;font-weight:800;line-height:1;color:var(--ink)}
+.ring-center .big.over{color:var(--warm)}
+.ring-center .label{font-size:.84rem;color:var(--muted);margin-top:6px;font-weight:600}
+.ring-center .target{font-size:.78rem;color:#8A9890;margin-top:4px}
+.ring-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;margin-top:18px}
+.ring-stat{background:#F7FAF7;border:1px solid #E7EEEA;border-radius:14px;padding:12px 8px;text-align:center}
+.ring-stat .v{font-size:1.15rem;font-weight:800;color:var(--ink);display:block}
+.ring-stat .k{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:3px;display:block;text-transform:uppercase;letter-spacing:.03em}
+.ring-stat.eaten .v{color:var(--acc)}
+.ring-stat.left .v{color:#2F6F54}
+.ring-stat.left.over .v{color:var(--warm)}
+.mini-goal{margin-top:16px;padding:14px;background:linear-gradient(180deg,#F6FAF6,#F2F7F3);border:1px solid #E4ECE6;border-radius:14px}
+.mini-goal .g-row{display:flex;justify-content:space-between;align-items:center;font-size:.86rem;margin-bottom:8px}
+.mini-goal .g-row span{color:var(--muted)}
+.mini-goal .g-row b{color:var(--ink)}
+.progress{height:10px;background:#E6ECE7;border-radius:999px;overflow:hidden;position:relative}
+.progress .bar{height:100%;background:linear-gradient(90deg,#7FB98F,#3D7A5A);border-radius:999px;width:0%;transition:width .5s ease}
+.progress .bar.over{background:linear-gradient(90deg,#F0A088,#E07A5F)}
+.mini-goal .meta{margin-top:8px;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+
+/* Add form */
+.add-grid{display:grid;grid-template-columns:minmax(0,1.4fr) 140px 160px auto;gap:10px;align-items:end}
+@media (max-width:900px){.add-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:520px){.add-grid{grid-template-columns:1fr;}}
+.add-grid .field{margin:0}
+.add-grid label{display:block;font-size:.8rem;font-weight:700;color:#44554C;margin-bottom:6px}
+.add-grid input,.add-grid select{width:100%;padding:12px 12px;border-radius:12px;border:1px solid #D5E1D8;background:#FBFCFA;font-size:.92rem}
+.add-grid input:focus,.add-grid select:focus{outline:none;border-color:#9FC2AE;box-shadow:0 0 0 4px rgba(61,122,90,.08)}
+.food-suggest{position:relative}
+.suggest-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(30,50,40,.1);margin-top:6px;max-height:260px;overflow:auto;z-index:30;display:none}
+.suggest-list.show{display:block}
+.suggest-item{padding:10px 12px;cursor:pointer;font-size:.88rem;border-bottom:1px solid #F0F3F0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.suggest-item:last-child{border-bottom:0}
+.suggest-item:hover,.suggest-item.active{background:#F4F8F5}
+.suggest-item .nm{font-weight:600;color:var(--ink)}
+.suggest-item .meta{color:var(--muted);font-size:.78rem;white-space:nowrap;flex:none}
+.suggest-empty{padding:12px;color:var(--muted);font-size:.85rem}
+.calc-preview{margin-top:12px;padding:12px 14px;background:#F6FAF7;border:1px solid #E3ECE6;border-radius:12px;font-size:.88rem;color:#4E5F56;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.calc-preview b{color:var(--acc);font-size:1rem}
+.manual-toggle{margin-top:10px;background:none;border:0;color:var(--acc);font-weight:700;font-size:.82rem;padding:0;text-decoration:underline;text-underline-offset:2px}
+
+/* Log */
+.log-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.log-header h3{margin:0;font-family:"Fraunces",Georgia,serif;font-size:1.35rem;font-weight:800}
+.date-nav{display:flex;align-items:center;gap:8px}
+.date-nav .dlabel{font-weight:700;font-size:.9rem;min-width:140px;text-align:center;color:var(--ink)}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:1rem;padding:0}
+.icon-btn:hover{background:#F6F8F6;color:var(--ink)}
+.meal-list{display:flex;flex-direction:column}
+.meal-item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid #EDF1EE}
+.meal-item:last-child{border-bottom:0}
+.meal-icon{width:42px;height:42px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex:none}
+.meal-info{flex:1;min-width:0}
+.meal-name{font-weight:700;font-size:.94rem;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meal-meta{font-size:.78rem;color:var(--muted)}
+.meal-kcal{font-weight:800;color:var(--ink);font-size:1rem;white-space:nowrap;text-align:right}
+.meal-kcal span{font-size:.74rem;font-weight:600;color:var(--muted);margin-left:2px}
+.meal-del{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:#A8B5AE;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex:none;margin-left:4px}
+.meal-del:hover{background:var(--badSoft);color:var(--bad)}
+.empty-state{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty-state .illus{font-size:2.4rem;margin-bottom:10px;opacity:.7}
+.empty-state p{margin:0;font-size:.92rem}
+.day-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#F7FAF7;border:1px solid #E6ECE8;border-radius:14px;margin-top:14px}
+.day-total .tlabel{font-weight:700;color:#4E5F56}
+.day-total .tval{font-family:"Fraunces",Georgia,serif;font-size:1.5rem;font-weight:800;color:var(--acc)}
+.day-total .tval span{font-size:.9rem;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;color:var(--muted);margin-left:4px}
+
+/* Side */
+.side-stack{display:flex;flex-direction:column;gap:18px}
+.profile-mini{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #EDF1EE}
+.avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#DCEADF,#F2E6D5);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;flex:none}
+.profile-mini .pname{font-weight:800;font-size:.98rem}
+.profile-mini .pmeta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.info-list{display:flex;flex-direction:column;gap:10px}
+.info-row{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+.info-row .k{color:var(--muted)}
+.info-row .v{font-weight:700;color:var(--ink);text-align:right}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--accSoft);color:var(--acc)}
+.tip-card{background:linear-gradient(180deg,#FBFDFB,#F4F8F5);border:1px solid #DEE9E2;border-radius:16px;padding:16px}
+.tip-card h4{margin:0 0 6px;font-size:.9rem;color:var(--ink)}
+.tip-card p{margin:0;font-size:.82rem;color:var(--muted);line-height:1.55}
+
+/* Onboarding / Modal */
+.onboard-wrap{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
+.onboard-card{width:min(760px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+.onboard-head{padding:32px 32px 0}
+.onboard-head .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accSoft);color:var(--acc);padding:7px 12px;border-radius:999px;font-size:.78rem;font-weight:800;letter-spacing:.03em;margin-bottom:14px}
+.onboard-head h2{margin:0;font-family:"Fraunces",Georgia,serif;font-size:2rem;font-weight:800;letter-spacing:-.01em}
+.onboard-head p{margin:10px 0 0;color:var(--muted);max-width:560px;font-size:.94rem}
+.onboard-body{padding:24px 32px 32px}
+@media (max-width:640px){.onboard-head,.onboard-body{padding-left:20px;padding-right:20px}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .field{margin:0}
+.form-grid .span-2{grid-column:span 2}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}.form-grid .span-2{grid-column:span 1}}
+.section-label{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px;padding-top:14px;border-top:1px solid #EDF1EE}
+.section-label:first-child{margin-top:0;padding-top:0;border-top:0}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-pill{position:relative}
+.radio-pill input{position:absolute;opacity:0;pointer-events:none}
+.radio-pill span{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid #D7E3DA;background:#FAFCFA;font-size:.86rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.radio-pill input:checked + span{background:var(--accSoft);border-color:#A9CCB7;color:var(--acc)}
+.radio-pill input:focus-visible + span{outline:2px solid var(--acc);outline-offset:2px}
+.calc-box{background:#F6FAF7;border:1px solid #DCE9E1;border-radius:16px;padding:18px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.calc-box .calc-label{font-size:.86rem;color:var(--muted)}
+.calc-box .calc-label b{display:block;color:var(--ink);font-size:1rem;margin-bottom:4px}
+.calc-box .calc-val{font-family:"Fraunces",Georgia,serif;font-size:2rem;font-weight:800;color:var(--acc)}
+.calc-box .calc-val span{font-size:.95rem;font-family:"Plus Jakarta Sans",sans-serif;color:var(--muted);font-weight:700}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(31,46,38,.35);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;overflow:auto}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:24px;width:min(720px,100%);box-shadow:0 20px 60px rgba(20,35,28,.18);margin:auto}
+.modal-head{padding:22px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.modal-head h3{margin:0;font-family:"Fraunces",Georgia,serif;font-size:1.7rem;font-weight:800}
+.modal-head p{margin:6px 0 0;color:var(--muted);font-size:.9rem}
+.modal-body{padding:20px 24px 24px}
+.modal-foot{padding:0 24px 24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+/* History */
+.history-list{display:flex;flex-direction:column}
+.history-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #EDF1EE;cursor:pointer}
+.history-item:hover{background:#FAFCFA;margin:0 -8px;padding:12px 8px;border-radius:10px}
+.history-item:last-child{border-bottom:0}
+.hdate{min-width:92px}
+.hdate .d{font-weight:700;font-size:.9rem}
+.hdate .w{font-size:.74rem;color:var(--muted);margin-top:2px}
+.hbar-wrap{flex:1;min-width:0}
+.hbar{height:8px;background:#E9EFEA;border-radius:999px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--acc);border-radius:999px}
+.hbar .fill.over{background:var(--warm)}
+.hmeta{font-size:.76rem;color:var(--muted);margin-top:5px}
+.hkcal{font-weight:800;font-size:.9rem;white-space:nowrap;text-align:right;min-width:80px}
+.hkcal .of{color:var(--muted);font-weight:600;font-size:.78rem}
+
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+.footer-note{text-align:center;color:#8A9890;font-size:.78rem;margin-top:28px;padding:10px}
+
+/* Onboarding wizard */
+.ob-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative;overflow:hidden}
+.ob-bg{position:absolute;inset:0;pointer-events:none}
+.ob-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;animation:floaty 10s ease-in-out infinite}
+.ob-orb.a{width:320px;height:320px;left:-60px;top:8%;background:radial-gradient(circle at 30% 30%, #DCEFE2, #C9DFCf00)}
+.ob-orb.b{width:260px;height:260px;right:-40px;top:18%;background:radial-gradient(circle at 30% 30%, #FBECD9, #FBECD900);animation-delay:-3s}
+.ob-orb.c{width:220px;height:220px;left:20%;bottom:6%;background:radial-gradient(circle at 30% 30%, #E6EFE7, #E6EFE700);animation-delay:-6s}
+@keyframes floaty{0%,100%{transform:translateY(0) translateX(0) scale(1)}33%{transform:translateY(-18px) translateX(10px) scale(1.02)}66%{transform:translateY(10px) translateX(-8px) scale(.98)}}
+.ob-card{width:min(760px,100%);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid rgba(220,230,221,.9);border-radius:32px;box-shadow:0 20px 60px rgba(45,70,55,.10);overflow:hidden;position:relative;z-index:2}
+.ob-top{padding:24px 28px 0}
+.ob-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.ob-brand span{font-family:"Fraunces",Georgia,serif;font-size:1.3rem;font-weight:800;color:var(--ink)}
+.ob-progress{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+.ob-stepcount{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.ob-bar{flex:1;height:6px;background:#E7EEE8;border-radius:999px;overflow:hidden}
+.ob-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#8FC4A3,#3D7A5A);border-radius:999px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.ob-body{padding:18px 28px 28px;min-height:420px;display:flex;flex-direction:column}
+.ob-stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.ob-step{display:none;animation:none}
+.ob-step.active{display:block}
+.ob-step.enter-next{display:block;animation:stepInNext .42s cubic-bezier(.22,1,.36,1) both}
+.ob-step.enter-prev{display:block;animation:stepInPrev .42s cubic-bezier(.22,1,.36,1) both}
+.ob-step.exit-next{display:block;animation:stepOutNext .28s ease-in both}
+.ob-step.exit-prev{display:block;animation:stepOutPrev .28s ease-in both}
+@keyframes stepInNext{from{opacity:0;transform:translateX(34px) translateY(6px)}to{opacity:1;transform:translateX(0) translateY(0)}}
+@keyframes stepInPrev{from{opacity:0;transform:translateX(-34px) translateY(6px)}to{opacity:1;transform:translateX(0) translateY(0)}}
+@keyframes stepOutNext{from{opacity:1;transform:translateX(0) translateY(0)}to{opacity:0;transform:translateX(-34px) translateY(-6px)}}
+@keyframes stepOutPrev{from{opacity:1;transform:translateX(0) translateY(0)}to{opacity:0;transform:translateX(34px) translateY(-6px)}}
+.ob-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:#F1F7F3;border:1px solid #DCE9E1;border-radius:999px;color:var(--acc);font-size:.76rem;font-weight:800;letter-spacing:.04em;margin-bottom:16px}
+.ob-title{font-family:"Fraunces",Georgia,serif;font-size:2.25rem;line-height:1.12;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ob-title .soft{color:var(--acc)}
+.ob-desc{margin:0 0 26px;color:var(--muted);font-size:1rem;max-width:560px;line-height:1.7}
+.ob-field{max-width:520px}
+.ob-label{display:block;font-size:.84rem;font-weight:700;color:#3E4D45;margin-bottom:10px}
+.ob-input{width:100%;padding:16px 18px;border-radius:16px;border:1px solid #D5E1D8;background:#FBFCFA;font-size:1.05rem;outline:none;transition:border .2s, box-shadow .2s, transform .2s}
+.ob-input:focus{border-color:#9FC2AE;box-shadow:0 0 0 5px rgba(61,122,90,.08)}
+.ob-input.big{font-size:1.35rem;font-weight:700;padding:18px 20px;max-width:280px}
+.ob-input::placeholder{color:#A8B5AE}
+.ob-hint{margin-top:10px;font-size:.82rem;color:var(--muted)}
+.ob-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.ob-choices.cols-1{grid-template-columns:1fr;max-width:620px}
+@media (max-width:640px){.ob-choices{grid-template-columns:1fr}}
+.ob-choice{position:relative}
+.ob-choice input{position:absolute;opacity:0;pointer-events:none}
+.ob-choice-card{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border-radius:18px;border:1px solid #D8E5DC;background:#FBFCFA;cursor:pointer;transition:all .22s ease;min-height:72px}
+.ob-choice-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(45,70,55,.06);border-color:#BFD6C8}
+.ob-choice input:checked + .ob-choice-card{border-color:#8FBEA3;background:linear-gradient(180deg,#F3FAF6,#EDF6F0);box-shadow:0 8px 24px rgba(61,122,90,.10)}
+.ob-choice input:focus-visible + .ob-choice-card{outline:2px solid var(--acc);outline-offset:2px}
+.ob-choice-icon{width:42px;height:42px;border-radius:14px;background:#EEF5F0;color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:none;transition:all .22s ease}
+.ob-choice input:checked + .ob-choice-card .ob-choice-icon{background:var(--acc);color:#fff;transform:scale(1.04)}
+.ob-choice-text .t{display:block;font-weight:800;color:var(--ink);font-size:.96rem;margin-bottom:3px}
+.ob-choice-text .d{display:block;font-size:.8rem;color:var(--muted);line-height:1.5}
+.ob-choice-check{margin-left:auto;width:22px;height:22px;border-radius:999px;border:2px solid #C9D8CE;flex:none;display:flex;align-items:center;justify-content:center;transition:all .22s ease;margin-top:2px}
+.ob-choice input:checked + .ob-choice-card .ob-choice-check{border-color:var(--acc);background:var(--acc)}
+.ob-choice input:checked + .ob-choice-card .ob-choice-check::after{content:'';width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ob-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid #EDF1EE;flex-wrap:wrap}
+.ob-actions-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ob-btn{border:0;border-radius:14px;padding:13px 22px;font-weight:800;font-size:.94rem;cursor:pointer;transition:all .18s ease}
+.ob-btn:active{transform:translateY(1px)}
+.ob-btn-primary{background:var(--acc);color:#fff;box-shadow:0 6px 18px rgba(61,122,90,.22);min-width:140px}
+.ob-btn-primary:hover{background:var(--acc2);transform:translateY(-1px)}
+.ob-btn-ghost{background:transparent;color:var(--muted);padding:13px 10px}
+.ob-btn-ghost:hover{color:var(--ink);background:#F6F8F6}
+.ob-error{background:#FBEAE8;color:#B44E46;padding:10px 14px;border-radius:12px;font-size:.86rem;margin-top:14px;border:1px solid #F2D6D4;display:none}
+.ob-error.show{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.ob-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+@media (max-width:700px){.ob-summary{grid-template-columns:1fr}}
+.ob-sum-card{background:#F7FAF7;border:1px solid #E4ECE6;border-radius:16px;padding:16px}
+.ob-sum-card .k{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.ob-sum-card .v{font-size:1.1rem;font-weight:800;color:var(--ink)}
+.ob-sum-card .v small{font-size:.82rem;font-weight:600;color:var(--muted)}
+.ob-reveal{padding:26px 24px;background:linear-gradient(180deg,#F5FAF7,#EEF6F1);border:1px solid #DCEADF;border-radius:24px;text-align:center;margin:10px 0 6px;position:relative;overflow:hidden}
+.ob-reveal .label{font-size:.82rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.ob-reveal .num{font-family:"Fraunces",Georgia,serif;font-size:3.6rem;line-height:1;font-weight:800;color:var(--acc);letter-spacing:-.02em}
+.ob-reveal .unit{font-size:1rem;font-weight:700;color:var(--muted);margin-top:8px}
+.ob-reveal .sub{margin-top:14px;font-size:.9rem;color:#5E6E65;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto}
+.ob-reveal-ring{position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;border:18px solid rgba(61,122,90,.06)}
+.ob-reveal-ring2{position:absolute;left:-20px;bottom:-20px;width:120px;height:120px;border-radius:50%;border:14px solid rgba(224,122,95,.06)}
+.ob-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ob-dot{position:absolute;width:8px;height:8px;border-radius:50%;opacity:0;animation:popDot 1.4s ease forwards}
+@keyframes popDot{0%{opacity:0;transform:translateY(20px) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1)}}
+.ob-inline-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#F8FAF8;border:1px solid #E7ECE8;border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.6;margin-top:14px}
+@media (max-width:640px){
+  .ob-top{padding:20px 20px 0}
+  .ob-body{padding:16px 20px 22px;min-height:400px}
+  .ob-title{font-size:1.8rem}
+  .ob-reveal .num{font-size:3rem}
+}
+/* AI estimator */
+.mode-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.mode-tab{border:1px solid var(--line);background:#FAFCFA;color:var(--muted);padding:9px 14px;border-radius:10px;font-weight:700;font-size:.84rem}
+.mode-tab.active{background:var(--accSoft);color:var(--acc);border-color:#B9D7C7}
+.ai-box{border:1px solid #DCE9E1;background:linear-gradient(180deg,#F8FBF8,#F4F8F5);border-radius:16px;padding:16px}
+.ai-box textarea{width:100%;min-height:120px;resize:vertical;padding:13px 14px;border-radius:12px;border:1px solid #D5E1D8;background:#fff;font-size:.93rem;line-height:1.55}
+.ai-box textarea:focus{outline:none;border-color:#9FC2AE;box-shadow:0 0 0 4px rgba(61,122,90,.08)}
+.ai-actions{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.ai-actions .left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ai-status{font-size:.82rem;color:var(--muted);margin-top:10px;min-height:1.2em}
+.ai-status.err{color:#B84F47}
+.ai-result{margin-top:14px;background:#fff;border:1px solid #DCE7E0;border-radius:14px;padding:16px;display:none}
+.ai-result.show{display:block}
+.ai-result h4{margin:0 0 10px;font-size:1rem;color:var(--ink)}
+.ai-kcal{font-family:"Fraunces",Georgia,serif;font-size:2rem;font-weight:800;color:var(--acc);line-height:1}
+.ai-kcal span{font-size:.9rem;font-family:"Plus Jakarta Sans",sans-serif;color:var(--muted);font-weight:700}
+.ai-range{font-size:.84rem;color:var(--muted);margin-top:6px}
+.ai-breakdown{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.ai-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEF2EF;font-size:.88rem}
+.ai-item:last-child{border-bottom:0}
+.ai-item .n{font-weight:600;color:var(--ink)}
+.ai-item .d{color:var(--muted);font-size:.8rem;margin-top:2px}
+.ai-item .k{font-weight:800;white-space:nowrap}
+.ai-note{margin-top:14px;padding:12px 14px;background:#FBF8F1;border:1px solid #F0E6CC;border-radius:12px;font-size:.82rem;color:#6A5D3D;line-height:1.6}
+.ai-note strong{color:#5A4A22}
+.ai-warn{margin-top:10px;padding:10px 12px;background:#F8FAF8;border:1px solid #E5ECE7;border-radius:10px;font-size:.78rem;color:var(--muted);line-height:1.55}
+.ai-result-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.settings-row{grid-template-columns:1fr}}
+.small-link{background:none;border:0;color:var(--acc);font-weight:700;font-size:.82rem;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===========================
+   UTILITIES & STORAGE
+   =========================== */
+const APP_KEY = 'kivam_v1';
+const SESSION_KEY = 'kivam_session';
+function uid(){ return 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(iso){ const [y,m,d]=iso.split('-'); const months=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara']; return parseInt(d,10)+' '+months[parseInt(m,10)-1]+' '+y; }
+function shortDate(iso){ const [y,m,d]=iso.split('-'); const months=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara']; return parseInt(d,10)+' '+months[parseInt(m,10)-1]; }
+function weekdayTr(iso){ const d=new Date(iso+'T00:00:00'); return ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][d.getDay()]; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function clamp(n,min,max){ return Math.min(max, Math.max(min,n)); }
+function formatKcal(n){ return Math.round(Number(n)||0).toLocaleString('tr-TR'); }
+function nowTime(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function loadDB(){ try{ const raw=localStorage.getItem(APP_KEY); if(!raw) return {users:{}}; const db=JSON.parse(raw); if(!db||typeof db!=='object') return {users:{}}; if(!db.users) db.users={}; return db; } catch(e){ return {users:{}}; } }
+function saveDB(db){ localStorage.setItem(APP_KEY, JSON.stringify(db)); }
+function getSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){ return null; } }
+function setSession(s){ localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+function getCurrentUser(){
+  const sess = getSession();
+  if(!sess || !sess.username) return null;
+  const db = loadDB();
+  const user = db.users[sess.username];
+  if(!user) return null;
+  return {username:sess.username, db, user};
+}
+function persistUser(username, user){ const db = loadDB(); db.users[username] = user; saveDB(db); }
+function hashPw(pw){ let h=2166136261; const s='kivam::'+pw; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'h'+(h>>>0).toString(16); }
+
+/* ===========================
+   FOOD DATABASE (kcal per 100g)
+   =========================== */
+const FOOD_DB = [
+  {name:'Yumurta (haşlanmış)', kcal:155, portion:'1 adet (50g) = 78 kcal'},
+  {name:'Yumurta (sahanda)', kcal:196, portion:'1 adet = ~100 kcal'},
+  {name:'Yumurta (omlet)', kcal:154, portion:''},
+  {name:'Beyaz peynir', kcal:275, portion:'1 dilim (30g) = 83 kcal'},
+  {name:'Kaşar peyniri', kcal:337, portion:'1 dilim (30g) = 101 kcal'},
+  {name:'Lor peyniri', kcal:90, portion:''},
+  {name:'Yoğurt (tam yağlı)', kcal:95, portion:'1 kase (200g) = 190 kcal'},
+  {name:'Yoğurt (yarım yağlı)', kcal:61, portion:'1 kase (200g) = 122 kcal'},
+  {name:'Süt (tam yağlı)', kcal:62, portion:'1 bardak (200ml) = 124 kcal'},
+  {name:'Süt (yarım yağlı)', kcal:47, portion:'1 bardak (200ml) = 94 kcal'},
+  {name:'Ayran', kcal:37, portion:'1 bardak (200ml) = 74 kcal'},
+  {name:'Zeytin (siyah)', kcal:115, portion:'5 adet = ~35 kcal'},
+  {name:'Zeytin (yeşil)', kcal:145, portion:'5 adet = ~45 kcal'},
+  {name:'Bal', kcal:304, portion:'1 tatlı kaşığı (10g) = 30 kcal'},
+  {name:'Tereyağı', kcal:717, portion:'1 tatlı kaşığı (5g) = 36 kcal'},
+  {name:'Reçel', kcal:280, portion:'1 tatlı kaşığı (15g) = 42 kcal'},
+  {name:'Beyaz ekmek', kcal:265, portion:'1 dilim (30g) = 80 kcal'},
+  {name:'Tam buğday ekmeği', kcal:247, portion:'1 dilim (30g) = 74 kcal'},
+  {name:'Simit', kcal:272, portion:'1 adet (100g) = 272 kcal'},
+  {name:'Poğaça', kcal:360, portion:'1 adet (80g) = 288 kcal'},
+  {name:'Pirinç pilavı', kcal:130, portion:'1 porsiyon (150g) = 195 kcal'},
+  {name:'Bulgur pilavı', kcal:120, portion:'1 porsiyon (150g) = 180 kcal'},
+  {name:'Makarna (pişmiş)', kcal:131, portion:'1 porsiyon (200g) = 262 kcal'},
+  {name:'Mercimek çorbası', kcal:56, portion:'1 kase (250g) = 140 kcal'},
+  {name:'Ezogelin çorbası', kcal:65, portion:'1 kase (250g) = 163 kcal'},
+  {name:'Tarhana çorbası', kcal:75, portion:'1 kase (250g) = 188 kcal'},
+  {name:'Domates çorbası', kcal:40, portion:'1 kase (250g) = 100 kcal'},
+  {name:'Tavuk göğsü (ızgara)', kcal:165, portion:'1 porsiyon (150g) = 248 kcal'},
+  {name:'Tavuk but (ızgara)', kcal:215, portion:'1 porsiyon (150g) = 323 kcal'},
+  {name:'Kırmızı et (ızgara)', kcal:250, portion:'1 porsiyon (150g) = 375 kcal'},
+  {name:'Kıyma (pişmiş)', kcal:260, portion:''},
+  {name:'Köfte (ızgara)', kcal:235, portion:'1 adet (40g) = 94 kcal'},
+  {name:'Balık (ızgara)', kcal:150, portion:'1 porsiyon (150g) = 225 kcal'},
+  {name:'Somon', kcal:208, portion:'1 porsiyon (150g) = 312 kcal'},
+  {name:'Ton balığı (suda)', kcal:116, portion:'1 kutu (80g) = 93 kcal'},
+  {name:'Nohut (pişmiş)', kcal:164, portion:'1 porsiyon (150g) = 246 kcal'},
+  {name:'Kuru fasulye (pişmiş)', kcal:127, portion:'1 porsiyon (200g) = 254 kcal'},
+  {name:'Mercimek (pişmiş)', kcal:116, portion:'1 porsiyon (200g) = 232 kcal'},
+  {name:'Zeytinyağlı sebze', kcal:110, portion:'1 porsiyon (200g) = 220 kcal'},
+  {name:'Menemen', kcal:140, portion:'1 porsiyon (200g) = 280 kcal'},
+  {name:'Karnıyarık', kcal:150, portion:'1 porsiyon (250g) = 375 kcal'},
+  {name:'Mantı', kcal:190, portion:'1 porsiyon (200g) = 380 kcal'},
+  {name:'Lahmacun', kcal:220, portion:'1 adet (120g) = 264 kcal'},
+  {name:'Pide (kıymalı)', kcal:260, portion:'1 porsiyon (150g) = 390 kcal'},
+  {name:'Döner (tavuk)', kcal:180, portion:'1 porsiyon (150g) = 270 kcal'},
+  {name:'Döner (et)', kcal:250, portion:'1 porsiyon (150g) = 375 kcal'},
+  {name:'Pizza', kcal:266, portion:'1 dilim (100g) = 266 kcal'},
+  {name:'Hamburger', kcal:295, portion:'1 adet = ~500-600 kcal'},
+  {name:'Patates kızartması', kcal:312, portion:'1 porsiyon (150g) = 468 kcal'},
+  {name:'Patates (haşlanmış)', kcal:87, portion:''},
+  {name:'Salata (yeşil, sadesi)', kcal:20, portion:'1 kase (150g) = 30 kcal'},
+  {name:'Cacık', kcal:60, portion:'1 kase (150g) = 90 kcal'},
+  {name:'Çoban salata', kcal:45, portion:'1 porsiyon (150g) = 68 kcal'},
+  {name:'Zeytinyağı', kcal:884, portion:'1 yemek kaşığı (10g) = 88 kcal'},
+  {name:'Elma', kcal:52, portion:'1 adet (150g) = 78 kcal'},
+  {name:'Muz', kcal:89, portion:'1 adet (120g) = 107 kcal'},
+  {name:'Portakal', kcal:47, portion:'1 adet (150g) = 71 kcal'},
+  {name:'Mandalina', kcal:53, portion:'1 adet (90g) = 48 kcal'},
+  {name:'Çilek', kcal:32, portion:'1 porsiyon (150g) = 48 kcal'},
+  {name:'Üzüm', kcal:69, portion:'1 porsiyon (150g) = 104 kcal'},
+  {name:'Karpuz', kcal:30, portion:'1 dilim (200g) = 60 kcal'},
+  {name:'Armut', kcal:57, portion:'1 adet (150g) = 86 kcal'},
+  {name:'Ceviz', kcal:654, portion:'2 tam (20g) = 131 kcal'},
+  {name:'Badem', kcal:579, portion:'10 adet (15g) = 87 kcal'},
+  {name:'Fındık', kcal:628, portion:'10 adet (15g) = 94 kcal'},
+  {name:'Fıstık (yer)', kcal:567, portion:'1 avuç (30g) = 170 kcal'},
+  {name:'Kuru kayısı', kcal:241, portion:'4 adet (40g) = 96 kcal'},
+  {name:'Sütlü çikolata', kcal:535, portion:'1 kare (10g) = 54 kcal'},
+  {name:'Bitter çikolata', kcal:550, portion:'1 kare (10g) = 55 kcal'},
+  {name:'Dondurma', kcal:207, portion:'1 top (70g) = 145 kcal'},
+  {name:'Bisküvi', kcal:480, portion:'2 adet (20g) = 96 kcal'},
+  {name:'Kek', kcal:350, portion:'1 dilim (80g) = 280 kcal'},
+  {name:'Baklava', kcal:430, portion:'1 dilim (50g) = 215 kcal'},
+  {name:'Sütlaç', kcal:130, portion:'1 kase (150g) = 195 kcal'},
+  {name:'Çay (şekersiz)', kcal:1, portion:'1 bardak = 1 kcal'},
+  {name:'Türk kahvesi (şekersiz)', kcal:2, portion:'1 fincan = 2 kcal'},
+  {name:'Kola', kcal:42, portion:'1 kutu (330ml) = 139 kcal'},
+  {name:'Meyve suyu', kcal:45, portion:'1 bardak (200ml) = 90 kcal'},
+  {name:'Yulaf ezmesi', kcal:389, portion:'1 porsiyon (50g) = 195 kcal'},
+  {name:'Salatalık', kcal:15, portion:''},
+  {name:'Domates', kcal:18, portion:'1 adet (100g) = 18 kcal'},
+  {name:'Havuç', kcal:41, portion:''},
+  {name:'Brokoli (pişmiş)', kcal:35, portion:''},
+  {name:'Ispanak (pişmiş)', kcal:23, portion:''}
+].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+
+/* ===========================
+   CALORIE CALC (Mifflin-St Jeor)
+   =========================== */
+const ACTIVITY = {
+  sedentary: {label:'Hareketsiz (masa başı, az hareket)', factor:1.2},
+  light:     {label:'Az aktif (haftada 1-3 gün hafif egzersiz)', factor:1.375},
+  moderate:  {label:'Orta aktif (haftada 3-5 gün egzersiz)', factor:1.55},
+  active:    {label:'Çok aktif (haftada 6-7 gün yoğun egzersiz)', factor:1.725},
+  very:      {label:'Ekstra aktif (ağır iş / çift antrenman)', factor:1.9}
+};
+const GOALS = {
+  lose_fast:  {label:'Hızlı kilo vermek', delta:-500, hint:'Haftada yaklaşık 0.5 kg'},
+  lose:       {label:'Kilo vermek', delta:-300, hint:'Daha sürdürülebilir, haftada ~0.25-0.3 kg'},
+  maintain:   {label:'Kilonu korumak', delta:0, hint:'Mevcut kilonu dengelemek'},
+  gain:       {label:'Kilo almak', delta:300, hint:'Kontrollü kilo artışı'},
+  gain_fast:  {label:'Kas/kilo kazanmak (hızlı)', delta:500, hint:'Antrenmanla birlikte önerilir'}
+};
+function calcBMR({sex, weight, height, age}){
+  const w = parseFloat(weight), h=parseFloat(height), a=parseFloat(age);
+  if(!w||!h||!a) return 0;
+  const base = 10*w + 6.25*h - 5*a;
+  return sex === 'female' ? base - 161 : base + 5;
+}
+function calcTarget(profile){
+  const bmr = calcBMR(profile);
+  if(!bmr) return {bmr:0,tdee:0,target:0};
+  const act = ACTIVITY[profile.activity] || ACTIVITY.sedentary;
+  const tdee = bmr * act.factor;
+  const goal = GOALS[profile.goal] || GOALS.maintain;
+  let target = tdee + goal.delta;
+  const floor = profile.sex === 'female' ? 1200 : 1500;
+  target = Math.max(floor, target);
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), target:Math.round(target)};
+}
+function goalLabel(key){ return (GOALS[key]&&GOALS[key].label) || key; }
+function activityLabel(key){ return (ACTIVITY[key]&&ACTIVITY[key].label) || key; }
+function sexLabel(s){ return s==='female' ? 'Kadın' : 'Erkek'; }
+function mealLabel(m){ return ({breakfast:'Kahvaltı',lunch:'Öğle',dinner:'Akşam',snack:'Atıştırmalık'}[m]||'Öğün'); }
+function mealIcon(m){ return ({breakfast:'☀️',lunch:'🍽️',dinner:'🌙',snack:'🍎'}[m]||'🍽️'); }
+
+/* ===========================
+   STATE
+   =========================== */
+let state = { authMode:'login', selectedDate: todayStr(), suggestIndex:-1, manualKcal:false, editingProfile:false };
+function getCtx(){ return getCurrentUser(); }
+function ensureUserShape(u){ if(!u.profile) u.profile=null; if(!Array.isArray(u.entries)) u.entries=[]; if(!u.createdAt) u.createdAt=new Date().toISOString(); return u; }
+function dayEntries(user, dateStr){ return user.entries.filter(e=>e.date===dateStr).sort((a,b)=>(a.time||'').localeCompare(b.time||'') || (a.createdAt||'').localeCompare(b.createdAt||'')); }
+function dayTotal(user, dateStr){ return dayEntries(user,dateStr).reduce((s,e)=>s + (Number(e.kcal)||0), 0); }
+function initials(name, username){ const src=(name||username||'?').trim(); const parts=src.split(/\s+/).filter(Boolean); if(parts.length>=2) return (parts[0][0]+parts[1][0]).toUpperCase(); return src.slice(0,2).toUpperCase(); }
+
+function render(){
+  const ctx = getCtx();
+  if(!ctx){ renderAuth(); return; }
+  const user = ensureUserShape(ctx.user);
+  if(!user.profile || !user.profile.onboarded){ renderOnboarding(ctx.username, user); return; }
+  renderApp(ctx.username, user);
+}
+
+
+/* ===========================
+   AUTH
+   =========================== */
+function renderAuth(){
+  const mode = state.authMode;
+  document.getElementById('app').innerHTML = `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" width="58" height="58">
+            <circle cx="32" cy="32" r="26" fill="#F4F8F4" stroke="currentColor" stroke-width="3"/>
+            <path d="M32 18v14l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="2.5" fill="#E07A5F"/>
+            <path d="M45 19c2.5-4 7-5 9-4-1 4.5-4.5 7.5-9 8.5" fill="#7FB069"/>
+            <path d="M45 19c-2 2-5 3.5-8 4" stroke="#5E9A52" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Dengeni bul,<br><span>kıvamını koru.</span></h2>
+        <p>Kıvam, günlük kalori hedefini belirler; yediklerini kaydetmene ve gün içinde ne kadar kaldığını görmene yardım eder.</p>
+        <div class="hero-points">
+          <div class="hero-point"><div class="dot">🎯</div><div><b>Sana özel hedef.</b> Boy, kilo, yaş ve hedeflerine göre günlük kalori ihtiyacın hesaplanır.</div></div>
+          <div class="hero-point"><div class="dot">🥗</div><div><b>Kolay kayıt.</b> Yemeğini ve gramını yaz, kalorisini hesaplayıp günlüğüne ekleyelim.</div></div>
+          <div class="hero-point"><div class="dot">📊</div><div><b>Günlük görünürlük.</b> Kalan kalorini tek bakışta gör, gününü dengede tut.</div></div>
+        </div>
+      </div>
+      <div class="auth-panel">
+        <h3>${mode==='login' ? 'Tekrar hoş geldin' : 'Hesabını oluştur'}</h3>
+        <p class="sub">${mode==='login' ? 'Kalori takibine kaldığın yerden devam et.' : 'Birkaç adımda kişisel planın hazır olsun.'}</p>
+        <div class="tabs">
+          <button class="tab ${mode==='login'?'active':''}" id="tabLogin" type="button">Giriş yap</button>
+          <button class="tab ${mode==='register'?'active':''}" id="tabReg" type="button">Kayıt ol</button>
+        </div>
+        <div id="authError" class="error"></div>
+        <form id="authForm" novalidate>
+          ${mode==='register' ? `
+          <div class="field">
+            <label for="nameInput">Adın</label>
+            <input id="nameInput" type="text" autocomplete="name" placeholder="Örn. Talha" maxlength="40" required>
+          </div>` : ''}
+          <div class="field">
+            <label for="userInput">Kullanıcı adı</label>
+            <input id="userInput" type="text" autocomplete="username" placeholder="örn. talha" maxlength="24" required>
+            <div class="hint">Harf, rakam ve alt çizgi kullanabilirsin.</div>
+          </div>
+          <div class="field">
+            <label for="passInput">Şifre</label>
+            <input id="passInput" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" placeholder="En az 4 karakter" required>
+          </div>
+          ${mode==='register' ? `
+          <div class="field">
+            <label for="pass2Input">Şifre (tekrar)</label>
+            <input id="pass2Input" type="password" autocomplete="new-password" placeholder="Şifreni tekrar yaz" required>
+          </div>` : ''}
+          <button class="btn btn-primary auth-submit" type="submit">${mode==='login'?'Giriş yap':'Kayıt ol ve devam et'}</button>
+        </form>
+        <div class="auth-switch">
+          ${mode==='login'
+            ? `Hesabın yok mu? <button type="button" id="switchMode">Kayıt ol</button>`
+            : `Zaten hesabın var mı? <button type="button" id="switchMode">Giriş yap</button>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('tabLogin').onclick = ()=>{ state.authMode='login'; renderAuth(); };
+  document.getElementById('tabReg').onclick = ()=>{ state.authMode='register'; renderAuth(); };
+  document.getElementById('switchMode').onclick = ()=>{ state.authMode = mode==='login'?'register':'login'; renderAuth(); };
+  document.getElementById('authForm').onsubmit = handleAuthSubmit;
+  setTimeout(()=>{ const el=document.getElementById(mode==='register'?'nameInput':'userInput'); if(el) el.focus(); }, 50);
+}
+
+function showAuthError(msg){
+  const el = document.getElementById('authError');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+
+function normalizeUsername(s){ return String(s||'').trim().toLowerCase(); }
+function validUsername(s){ return /^[a-z0-9_]{3,24}$/.test(s); }
+
+function handleAuthSubmit(e){
+  e.preventDefault();
+  showAuthError('');
+  const mode = state.authMode;
+  const username = normalizeUsername(document.getElementById('userInput').value);
+  const password = document.getElementById('passInput').value || '';
+  if(!validUsername(username)){
+    showAuthError('Kullanıcı adı 3-24 karakter olmalı; sadece küçük harf, rakam ve alt çizgi kullan.');
+    return;
+  }
+  if(password.length < 4){ showAuthError('Şifre en az 4 karakter olmalı.'); return; }
+
+  const db = loadDB();
+  if(mode === 'register'){
+    const name = (document.getElementById('nameInput').value || '').trim();
+    const pass2 = document.getElementById('pass2Input').value || '';
+    if(name.length < 2){ showAuthError('Lütfen adını yaz.'); return; }
+    if(password !== pass2){ showAuthError('Şifreler eşleşmiyor.'); return; }
+    if(db.users[username]){ showAuthError('Bu kullanıcı adı zaten alınmış.'); return; }
+    db.users[username] = {
+      name,
+      pw: hashPw(password),
+      createdAt: new Date().toISOString(),
+      profile: null,
+      entries: []
+    };
+    saveDB(db);
+    setSession({username});
+    render();
+  } else {
+    const user = db.users[username];
+    if(!user || user.pw !== hashPw(password)){
+      showAuthError('Kullanıcı adı veya şifre hatalı.');
+      return;
+    }
+    setSession({username});
+    render();
+  }
+}
+
+
+/* ===========================
+   ONBOARDING (PROFILE SETUP) - WIZARD
+   =========================== */
+const OB_TOTAL = 8; // 0:name 1:sex 2:age 3:height 4:weight 5:activity 6:goal 7:reveal
+let obState = { step: 0, dir: 'next', data: {}, busy: false };
+
+function renderOnboarding(username, user){
+  const name = (user.name || '').trim();
+  const p = user.profile || {};
+  obState = {
+    step: 0,
+    dir: 'next',
+    data: {
+      name: name,
+      sex: p.sex || '',
+      age: p.age || '',
+      height: p.height || '',
+      weight: p.weight || '',
+      targetWeight: p.targetWeight || '',
+      activity: p.activity || '',
+      goal: p.goal || ''
+    }
+  };
+  document.getElementById('app').innerHTML = `
+  <div class="ob-wrap">
+    <div class="ob-bg" aria-hidden="true">
+      <div class="ob-orb a"></div>
+      <div class="ob-orb b"></div>
+      <div class="ob-orb c"></div>
+    </div>
+    <div class="ob-card">
+      <div class="ob-top">
+        <div class="ob-brand">
+          <div class="logo" aria-hidden="true" style="width:36px;height:36px;color:var(--acc)">
+            <svg viewBox="0 0 64 64" fill="none" width="36" height="36">
+              <circle cx="32" cy="32" r="26" fill="#F4F8F4" stroke="currentColor" stroke-width="3"/>
+              <path d="M32 18v14l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="2.5" fill="#E07A5F"/>
+              <path d="M45 19c2.5-4 7-5 9-4-1 4.5-4.5 7.5-9 8.5" fill="#7FB069"/>
+            </svg>
+          </div>
+          <span>Kıvam</span>
+        </div>
+        <div class="ob-progress">
+          <div class="ob-stepcount" id="obStepCount">Adım 1 / ${OB_TOTAL}</div>
+          <div class="ob-bar"><div class="ob-bar-fill" id="obBarFill" style="width:12.5%"></div></div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="ob-stage" id="obStage"></div>
+        <div class="ob-error" id="obError"></div>
+        <div class="ob-actions">
+          <button type="button" class="ob-btn ob-btn-ghost" id="obBack">Geri</button>
+          <div class="ob-actions-right">
+            <button type="button" class="ob-btn ob-btn-ghost" id="obLogout" style="padding:13px 6px">Çıkış</button>
+            <button type="button" class="ob-btn ob-btn-primary" id="obNext">Devam et</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('obLogout').onclick = ()=>{ clearSession(); render(); };
+  document.getElementById('obBack').onclick = obBack;
+  document.getElementById('obNext').onclick = obNext;
+  renderObStep('next', true);
+}
+
+function obProgress(){
+  const step = obState.step;
+  const total = OB_TOTAL;
+  const pct = ((step + 1) / total) * 100;
+  const count = document.getElementById('obStepCount');
+  const bar = document.getElementById('obBarFill');
+  const back = document.getElementById('obBack');
+  const next = document.getElementById('obNext');
+  if(count) count.textContent = step < 7 ? `Adım ${step + 1} / 7` : 'Planın hazır';
+  if(bar) bar.style.width = pct + '%';
+  if(back){ back.style.visibility = step === 0 ? 'hidden' : 'visible'; }
+  if(next){
+    next.textContent = step === 6 ? 'Planımı gör ✨' : (step === 7 ? 'Başlayalım' : 'Devam et');
+  }
+}
+
+function obShowError(msg){
+  const el = document.getElementById('obError');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('show', !!msg);
+}
+
+function obCurrentValues(){
+  // read current visible inputs into state
+  const d = obState.data;
+  const name = document.getElementById('obName'); if(name) d.name = name.value.trim();
+  const sex = document.querySelector('input[name="obSex"]:checked'); if(sex) d.sex = sex.value;
+  const age = document.getElementById('obAge'); if(age) d.age = age.value;
+  const height = document.getElementById('obHeight'); if(height) d.height = height.value;
+  const weight = document.getElementById('obWeight'); if(weight) d.weight = weight.value;
+  const targetWeight = document.getElementById('obTargetWeight'); if(targetWeight) d.targetWeight = targetWeight.value;
+  const act = document.querySelector('input[name="obActivity"]:checked'); if(act) d.activity = act.value;
+  const goal = document.querySelector('input[name="obGoal"]:checked'); if(goal) d.goal = goal.value;
+  return d;
+}
+
+function obValidate(step){
+  const d = obState.data;
+  if(step === 0){
+    if(!d.name || d.name.trim().length < 2) return 'Sana nasıl hitap edelim? Lütfen adını yaz.';
+  }
+  if(step === 1){
+    if(!d.sex) return 'Lütfen bir seçim yap.';
+  }
+  if(step === 2){
+    const age = parseInt(d.age,10);
+    if(!age || age < 10 || age > 100) return 'Lütfen geçerli bir yaş gir (10-100).';
+  }
+  if(step === 3){
+    const h = parseFloat(d.height);
+    if(!h || h < 100 || h > 230) return 'Lütfen geçerli bir boy gir (100-230 cm).';
+  }
+  if(step === 4){
+    const w = parseFloat(d.weight);
+    if(!w || w < 30 || w > 250) return 'Lütfen geçerli bir kilo gir (30-250 kg).';
+  }
+  if(step === 5){
+    if(!d.activity) return 'Lütfen hareket düzeyini seç.';
+  }
+  if(step === 6){
+    if(!d.goal) return 'Lütfen hedefini seç.';
+  }
+  return '';
+}
+
+function obBack(){
+  if(obState.step <= 0) return;
+  obCurrentValues();
+  obShowError('');
+  const prev = obState.step - 1;
+  animateObTo(prev, 'prev');
+}
+
+function obNext(){
+  if(obState.busy) return;
+  obCurrentValues();
+  const err = obValidate(obState.step);
+  if(err){ obShowError(err); obShake(); return; }
+  obShowError('');
+  if(obState.step === 7){
+    obFinish();
+    return;
+  }
+  const next = obState.step + 1;
+  animateObTo(next, 'next');
+}
+
+function obShake(){
+  const card = document.querySelector('.ob-card');
+  if(!card) return;
+  card.animate([
+    {transform:'translateX(0)'},
+    {transform:'translateX(-6px)'},
+    {transform:'translateX(6px)'},
+    {transform:'translateX(-4px)'},
+    {transform:'translateX(0)'}
+  ], {duration:260, easing:'ease-in-out'});
+}
+
+function animateObTo(nextStep, dir){
+  const stage = document.getElementById('obStage');
+  const current = stage.querySelector('.ob-step');
+  obState.dir = dir;
+  obState.busy = true;
+  if(current){
+    current.classList.remove('enter-next','enter-prev','active');
+    current.classList.add(dir === 'next' ? 'exit-next' : 'exit-prev');
+    setTimeout(()=>{
+      obState.step = nextStep;
+      renderObStep(dir, false);
+      obState.busy = false;
+    }, 220);
+  } else {
+    obState.step = nextStep;
+    renderObStep(dir, false);
+    obState.busy = false;
+  }
+}
+
+function renderObStep(dir, first){
+  const stage = document.getElementById('obStage');
+  const d = obState.data;
+  const step = obState.step;
+  const name = escapeHtml((d.name || '').trim() || 'oradaki');
+  let html = '';
+
+  if(step === 0){
+    html = `
+    <div class="ob-step ${first?'active':'enter-'+dir}">
+      <div class="ob-eyebrow">Başlayalım</div>
+      <h2 class="ob-title">Sana nasıl <span class="soft">hitap edelim?</span></h2>
+      <p class="ob-desc">Kıvam'ı sana özel hale getirelim. Küçük birkaç soruyla günlük kalori hedefini birlikte belirleyeceğiz.</p>
+      <div class="ob-field">
+        <label class="ob-label" for="obName">Adın</label>
+        <input class="ob-input big" id="obName" type="text" maxlength="40" placeholder="Örn. Talha" value="${escapeHtml(d.name||'')}" autocomplete="name">
+        <div class="ob-hint">Sadece sana daha sıcak bir deneyim sunmak için.</div>
+      </div>
+    </div>`;
+  } else if(step === 1){
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 2 / 7</div>
+      <h2 class="ob-title">Tanıştığımıza memnun oldum, ${name}. 👋</h2>
+      <p class="ob-desc">Bedeninle ilgili doğru hesaplama yapabilmem için cinsiyetini seç.</p>
+      <div class="ob-choices">
+        <label class="ob-choice">
+          <input type="radio" name="obSex" value="male" ${d.sex==='male'?'checked':''}>
+          <div class="ob-choice-card">
+            <div class="ob-choice-icon">♂️</div>
+            <div class="ob-choice-text"><span class="t">Erkek</span><span class="d">Hesaplama buna göre ayarlanır</span></div>
+            <div class="ob-choice-check"></div>
+          </div>
+        </label>
+        <label class="ob-choice">
+          <input type="radio" name="obSex" value="female" ${d.sex==='female'?'checked':''}>
+          <div class="ob-choice-card">
+            <div class="ob-choice-icon">♀️</div>
+            <div class="ob-choice-text"><span class="t">Kadın</span><span class="d">Hesaplama buna göre ayarlanır</span></div>
+            <div class="ob-choice-check"></div>
+          </div>
+        </label>
+      </div>
+    </div>`;
+  } else if(step === 2){
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 3 / 7</div>
+      <h2 class="ob-title">Kaç yaşındasın?</h2>
+      <p class="ob-desc">Yaş, bazal metabolizma hızını etkiler. Doğru bir hedef için önemli.</p>
+      <div class="ob-field">
+        <label class="ob-label" for="obAge">Yaşın</label>
+        <input class="ob-input big" id="obAge" type="number" min="10" max="100" placeholder="24" value="${escapeHtml(String(d.age||''))}">
+        <div class="ob-hint">Yıl olarak.</div>
+      </div>
+    </div>`;
+  } else if(step === 3){
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 4 / 7</div>
+      <h2 class="ob-title">Boyun kaç?</h2>
+      <p class="ob-desc">Boy ve kilo birlikte değerlendirildiğinde sana çok daha isabetli bir hedef çıkar.</p>
+      <div class="ob-field">
+        <label class="ob-label" for="obHeight">Boy (cm)</label>
+        <input class="ob-input big" id="obHeight" type="number" min="100" max="230" placeholder="175" value="${escapeHtml(String(d.height||''))}">
+        <div class="ob-hint">Santimetre cinsinden (örn. 175).</div>
+      </div>
+    </div>`;
+  } else if(step === 4){
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 5 / 7</div>
+      <h2 class="ob-title">Şu anki kilon?</h2>
+      <p class="ob-desc">Merak etme, bu bilgi sadece sana uygun kalori hedefini hesaplamak için kullanılacak.</p>
+      <div class="ob-field">
+        <label class="ob-label" for="obWeight">Kilo (kg)</label>
+        <input class="ob-input big" id="obWeight" type="number" min="30" max="250" step="0.1" placeholder="72" value="${escapeHtml(String(d.weight||''))}">
+        <div class="ob-hint">Kilogram cinsinden (örn. 72).</div>
+      </div>
+    </div>`;
+  } else if(step === 5){
+    const opts = [
+      {k:'sedentary', icon:'🪑', t:'Hareketsiz', d:'Masa başı, gün içinde az hareket'},
+      {k:'light',     icon:'🚶', t:'Az aktif', d:'Haftada 1-3 gün hafif egzersiz'},
+      {k:'moderate',  icon:'🏃', t:'Orta aktif', d:'Haftada 3-5 gün düzenli egzersiz'},
+      {k:'active',    icon:'💪', t:'Çok aktif', d:'Haftada 6-7 gün yoğun egzersiz'},
+      {k:'very',      icon:'🔥', t:'Ekstra aktif', d:'Ağır iş veya çift antrenman'}
+    ];
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 6 / 7</div>
+      <h2 class="ob-title">Günlerin nasıl geçiyor?</h2>
+      <p class="ob-desc">Hareket düzeyin, günlük yakımını belirler. Sana en uygun olanı seç.</p>
+      <div class="ob-choices cols-1">
+        ${opts.map(o=>`
+        <label class="ob-choice">
+          <input type="radio" name="obActivity" value="${o.k}" ${d.activity===o.k?'checked':''}>
+          <div class="ob-choice-card">
+            <div class="ob-choice-icon">${o.icon}</div>
+            <div class="ob-choice-text"><span class="t">${o.t}</span><span class="d">${o.d}</span></div>
+            <div class="ob-choice-check"></div>
+          </div>
+        </label>`).join('')}
+      </div>
+    </div>`;
+  } else if(step === 6){
+    const opts = [
+      {k:'lose_fast', icon:'📉', t:'Hızlı kilo vermek', d:'Daha sert açık (yaklaşık -500 kcal/gün)'},
+      {k:'lose',      icon:'🌿', t:'Kilo vermek', d:'Daha sürdürülebilir (yaklaşık -300 kcal/gün)'},
+      {k:'maintain',  icon:'⚖️', t:'Kilonu korumak', d:'Dengede kal (mevcut kilonu koru)'},
+      {k:'gain',      icon:'🌱', t:'Kilo almak', d:'Kontrollü artış (yaklaşık +300 kcal/gün)'},
+      {k:'gain_fast', icon:'🏋️', t:'Kas / kilo kazanmak', d:'Daha hızlı artış (yaklaşık +500 kcal/gün)'}
+    ];
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Adım 7 / 7</div>
+      <h2 class="ob-title">Hedefin ne?</h2>
+      <p class="ob-desc">Son soru. Hedefine göre günlük kalori planını oluşturacağım.</p>
+      <div class="ob-choices cols-1">
+        ${opts.map(o=>`
+        <label class="ob-choice">
+          <input type="radio" name="obGoal" value="${o.k}" ${d.goal===o.k?'checked':''}>
+          <div class="ob-choice-card">
+            <div class="ob-choice-icon">${o.icon}</div>
+            <div class="ob-choice-text"><span class="t">${o.t}</span><span class="d">${o.d}</span></div>
+            <div class="ob-choice-check"></div>
+          </div>
+        </label>`).join('')}
+      </div>
+    </div>`;
+  } else if(step === 7){
+    const profile = obToProfile();
+    const t = calcTarget(profile);
+    const bmr = t.bmr || 0;
+    const tdee = t.tdee || 0;
+    const target = t.target || 0;
+    html = `
+    <div class="ob-step enter-${dir}">
+      <div class="ob-eyebrow">Hazır</div>
+      <h2 class="ob-title">Planın hazır, ${name}. ✨</h2>
+      <p class="ob-desc">Bilgilerine göre sana özel bir günlük hedef çıkardım. Bunu dilediğin zaman profilden değiştirebilirsin.</p>
+      <div class="ob-reveal">
+        <div class="ob-reveal-ring"></div>
+        <div class="ob-reveal-ring2"></div>
+        <div class="ob-confetti" id="obConfetti"></div>
+        <div class="label">Günlük kalori hedefin</div>
+        <div class="num" id="obTargetNum">0</div>
+        <div class="unit">kcal / gün</div>
+        <div class="sub">${escapeHtml(goalLabel(profile.goal))} hedefi için önerilen denge noktası.</div>
+      </div>
+      <div class="ob-summary">
+        <div class="ob-sum-card"><div class="k">Bazal metabolizma</div><div class="v">${formatKcal(bmr)} <small>kcal</small></div></div>
+        <div class="ob-sum-card"><div class="k">Günlük ihtiyaç</div><div class="v">${formatKcal(tdee)} <small>kcal</small></div></div>
+        <div class="ob-sum-card"><div class="k">Hedefin</div><div class="v" style="font-size:.98rem">${escapeHtml(goalLabel(profile.goal))}</div></div>
+      </div>
+      <div class="ob-inline-note">💡 <div><b>Not:</b> Bu değer bilimsel formüllere dayalı bir tahmindir. Gerçek ihtiyaçların aktivite, uyku ve metabolizmana göre değişebilir. En doğru dengeyi zamanla birlikte bulacağız.</div></div>
+    </div>`;
+    // animate number after render
+    setTimeout(()=>{ animateCountUp('obTargetNum', target); burstConfetti(); }, 120);
+  }
+
+  stage.innerHTML = html;
+  obProgress();
+
+  // focus first input
+  setTimeout(()=>{
+    const firstInput = stage.querySelector('input[type="text"], input[type="number"]');
+    if(firstInput) { firstInput.focus({preventScroll:true}); if(firstInput.select) try{ firstInput.select(); }catch(e){} }
+  }, 120);
+
+  // Enter to continue
+  stage.onkeydown = (e)=>{
+    if(e.key === 'Enter'){
+      const tag = (e.target.tagName||'').toLowerCase();
+      if(tag !== 'textarea'){ e.preventDefault(); obNext(); }
+    }
+  };
+
+  // auto-advance on radio selection for single-choice steps (sex/activity/goal) with a small delay
+  stage.querySelectorAll('input[type="radio"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      obCurrentValues();
+      // for choice steps, auto advance after short pleasant delay
+      if(obState.step === 1 || obState.step === 5 || obState.step === 6){
+        setTimeout(()=>{ if(obState.step === 1 || obState.step === 5 || obState.step === 6){ obNext(); } }, 260);
+      }
+    });
+  });
+}
+
+function obToProfile(){
+  const d = obState.data;
+  return {
+    sex: d.sex || 'male',
+    age: parseInt(d.age,10) || 0,
+    height: parseFloat(d.height) || 0,
+    weight: parseFloat(d.weight) || 0,
+    targetWeight: parseFloat(d.targetWeight) || 0,
+    activity: d.activity || 'sedentary',
+    goal: d.goal || 'maintain'
+  };
+}
+
+function animateCountUp(id, target){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const duration = 900;
+  const start = performance.now();
+  const from = 0;
+  function tick(now){
+    const t = Math.min(1, (now - start) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = formatKcal(Math.round(from + (target - from) * ease));
+    if(t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function burstConfetti(){
+  const box = document.getElementById('obConfetti');
+  if(!box) return;
+  const colors = ['#7FB98F','#E07A5F','#F2CC8F','#8FBBD9','#A8D8B8','#F4AFA0'];
+  for(let i=0;i<18;i++){
+    const d = document.createElement('div');
+    d.className = 'ob-dot';
+    const size = 6 + Math.random()*8;
+    d.style.width = size+'px';
+    d.style.height = size+'px';
+    d.style.left = (10 + Math.random()*80) + '%';
+    d.style.bottom = (10 + Math.random()*20) + 'px';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDelay = (Math.random()*0.4) + 's';
+    d.style.animationDuration = (1 + Math.random()*0.8) + 's';
+    box.appendChild(d);
+  }
+}
+
+function obFinish(){
+  const d = obState.data;
+  const nameVal = (d.name||'').trim();
+  if(nameVal.length < 2){ obState.step = 0; renderObStep('prev', false); obShowError('Lütfen adını yaz.'); return; }
+  const profile = obToProfile();
+  const t = calcTarget(profile);
+  profile.dailyTarget = t.target; profile.bmr = t.bmr; profile.tdee = t.tdee;
+  profile.onboarded = true; profile.updatedAt = new Date().toISOString();
+  const ctx = getCtx(); if(!ctx) return render();
+  ctx.user.name = nameVal; ctx.user.profile = profile;
+  persistUser(ctx.username, ctx.user);
+  // nice exit
+  const card = document.querySelector('.ob-card');
+  if(card){
+    card.animate([
+      {opacity:1, transform:'scale(1) translateY(0)'},
+      {opacity:0, transform:'scale(.98) translateY(10px)'}
+    ], {duration:260, easing:'ease-in', fill:'forwards'});
+    setTimeout(()=>render(), 240);
+  } else {
+    render();
+  }
+}
+
+
+/* ===========================
+   MAIN APP
+   =========================== */
+function renderApp(username, user){
+  const p = user.profile;
+  const date = state.selectedDate;
+  const entries = dayEntries(user, date);
+  const total = dayTotal(user, date);
+  const target = Math.max(0, Number(p.dailyTarget)||0);
+  const remaining = target - total;
+  const pct = target > 0 ? clamp((total/target)*100, 0, 100) : 0;
+  const over = total > target && target > 0;
+  const name = user.name || username;
+  const circ = 2 * Math.PI * 84;
+  const dash = target > 0 ? (clamp(total/target,0,1) * circ) : 0;
+
+  // history (last 7 days including selected)
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(date+'T00:00:00');
+    d.setDate(d.getDate()-i);
+    const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const t = dayTotal(user, iso);
+    days.push({iso, total:t});
+  }
+
+  const tip = getTip(p, total, target, remaining);
+
+  document.getElementById('app').innerHTML = `
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" width="46" height="46">
+            <circle cx="32" cy="32" r="26" fill="#F4F8F4" stroke="currentColor" stroke-width="3"/>
+            <path d="M32 18v14l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="2.5" fill="#E07A5F"/>
+            <path d="M45 19c2.5-4 7-5 9-4-1 4.5-4.5 7.5-9 8.5" fill="#7FB069"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Kıvam</h1>
+          <p>Günlük kalori takibin</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="chip">Bugün: <strong>${escapeHtml(fmtDate(todayStr()))}</strong></span>
+        <button class="btn btn-ghost btn-sm" id="btnProfile">Profili düzenle</button>
+        <button class="btn btn-ghost btn-sm" id="btnLogout">Çıkış</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="side-stack">
+        <div class="card card-pad">
+          <div class="profile-mini">
+            <div class="avatar">${escapeHtml(initials(name, username))}</div>
+            <div>
+              <div class="pname">${escapeHtml(name)}</div>
+              <div class="pmeta">@${escapeHtml(username)} · <span class="tag">${escapeHtml(goalLabel(p.goal))}</span></div>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-bg" cx="100" cy="100" r="84"></circle>
+                <circle class="ring-fg ${over?'over':''}" cx="100" cy="100" r="84" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ-dash).toFixed(1)}"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="big ${over?'over':''}">${formatKcal(Math.abs(remaining))}</div>
+                <div class="label">${over?'kcal aşıldı':'kcal kaldı'}</div>
+                <div class="target">hedef ${formatKcal(target)} kcal</div>
+              </div>
+            </div>
+            <div class="ring-stats">
+              <div class="ring-stat eaten"><span class="v">${formatKcal(total)}</span><span class="k">Yenilen</span></div>
+              <div class="ring-stat"><span class="v">${formatKcal(target)}</span><span class="k">Hedef</span></div>
+              <div class="ring-stat left ${over?'over':''}"><span class="v">${over?'-'+formatKcal(Math.abs(remaining)):formatKcal(remaining)}</span><span class="k">Kalan</span></div>
+            </div>
+          </div>
+          <div class="mini-goal">
+            <div class="g-row"><span>Günlük ilerleme</span><b>${Math.round(target? (total/target)*100 : 0)}%</b></div>
+            <div class="progress"><div class="bar ${over?'over':''}" style="width:${pct}%"></div></div>
+            <div class="meta"><span>${formatKcal(total)} / ${formatKcal(target)} kcal</span><span>${over?'Hedef aşıldı':'Devam et'}</span></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <p class="card-title">Bilgilerin <button class="btn btn-ghost btn-sm" id="btnEditProfile2" style="padding:6px 10px">Düzenle</button></p>
+          <div class="info-list">
+            <div class="info-row"><span class="k">Yaş</span><span class="v">${p.age || '-'} </span></div>
+            <div class="info-row"><span class="k">Boy / Kilo</span><span class="v">${p.height||'-'} cm · ${p.weight||'-'} kg</span></div>
+            <div class="info-row"><span class="k">Cinsiyet</span><span class="v">${sexLabel(p.sex)}</span></div>
+            <div class="info-row"><span class="k">Aktivite</span><span class="v" style="max-width:170px">${escapeHtml(activityLabel(p.activity))}</span></div>
+            <div class="info-row"><span class="k">Bazal (BMR)</span><span class="v">${formatKcal(p.bmr||calcTarget(p).bmr)} kcal</span></div>
+            <div class="info-row"><span class="k">Günlük ihtiyaç (TDEE)</span><span class="v">${formatKcal(p.tdee||calcTarget(p).tdee)} kcal</span></div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h4>💡 Küçük not</h4>
+          <p>${escapeHtml(tip)}</p>
+        </div>
+      </div>
+
+      <div class="main-stack" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="card card-pad">
+          <p class="card-title">Yemek ekle <span class="subtle">Elle veya yapay zeka ile</span></p>
+          <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="modeManual">Elle ekle</button>
+            <button type="button" class="mode-tab" id="modeAI">Yapay zeka ile hesapla</button>
+          </div>
+
+          <div id="manualPane">
+            <form id="addForm" novalidate>
+              <div class="add-grid">
+                <div class="field food-suggest">
+                  <label for="foodName">Yemek adı</label>
+                  <input id="foodName" type="text" placeholder="Örn. Tavuk göğsü, pilav..." autocomplete="off">
+                  <div class="suggest-list" id="suggestList"></div>
+                </div>
+                <div class="field">
+                  <label for="foodGrams">Miktar (gram)</label>
+                  <input id="foodGrams" type="number" min="1" max="5000" step="1" placeholder="örn. 150">
+                </div>
+                <div class="field">
+                  <label for="foodMeal">Öğün</label>
+                  <select id="foodMeal">
+                    <option value="breakfast">Kahvaltı</option>
+                    <option value="lunch">Öğle</option>
+                    <option value="dinner">Akşam</option>
+                    <option value="snack">Atıştırmalık</option>
+                  </select>
+                </div>
+                <div class="field" style="min-width:120px;">
+                  <label>&nbsp;</label>
+                  <button class="btn btn-primary" type="submit" style="width:100%;">Ekle</button>
+                </div>
+              </div>
+              <div id="manualKcalWrap" class="field hidden" style="margin-top:10px;max-width:220px;">
+                <label for="foodKcalManual">Kalori (kcal) — manuel</label>
+                <input id="foodKcalManual" type="number" min="0" max="10000" step="1" placeholder="örn. 350">
+              </div>
+              <div class="calc-preview" id="calcPreview">
+                <span id="calcPreviewText">Bir yemek seç veya yaz, gramaj gir.</span>
+                <b id="calcPreviewVal"></b>
+              </div>
+              <button type="button" class="manual-toggle" id="toggleManual">Kaloriyi manuel girmek istiyorum</button>
+            </form>
+          </div>
+
+          <div id="aiPane" class="hidden">
+            <div class="ai-box">
+              <div class="field" style="margin:0 0 10px 0;">
+                <label for="aiMeal">Öğün</label>
+                <select id="aiMeal" style="max-width:260px;">
+                  <option value="breakfast">Kahvaltı</option>
+                  <option value="lunch" selected>Öğle</option>
+                  <option value="dinner">Akşam</option>
+                  <option value="snack">Atıştırmalık</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="aiInput">Yediğini detaylı anlat</label>
+                <textarea id="aiInput" placeholder="Örn: Öğle yemeğinde 1 porsiyon (yaklaşık 200g) tavuklu pilav yedim, yanına 1 kase yoğurt (200g) ve 1 dilim beyaz ekmek (30g) aldım. Üzerine 1 tatlı kaşığı tereyağı vardı. İçimden 1 bardak ayran içtim."></textarea>
+                <div class="hint">Miktar, porsiyon, gram, adet, pişirme şekli ve yanındakileri yazdıkça tahmin daha isabetli olur. Emin olmadığın yerleri de belirt.</div>
+              </div>
+              <div class="ai-actions">
+                <div class="left">
+                  <button type="button" class="btn btn-primary" id="aiCalcBtn">Hesapla</button>
+                  <button type="button" class="small-link" id="aiSettingsBtn">API ayarları</button>
+                </div>
+                <span class="muted" style="font-size:.78rem;">Dürüst tahmin: belirsizlik varsa aralık gösterir.</span>
+              </div>
+              <div id="aiStatus" class="ai-status"></div>
+
+              <div id="aiSettings" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #DCE7E0;">
+                <div class="settings-row">
+                  <div class="field" style="margin:0;">
+                    <label for="aiApiKey">OpenAI API anahtarı</label>
+                    <input id="aiApiKey" type="password" placeholder="sk-..." autocomplete="off">
+                    <div class="hint">Sadece bu tarayıcıda saklanır. İstersen boş bırakıp her seferinde de girebilirsin.</div>
+                  </div>
+                  <div class="field" style="margin:0;">
+                    <label for="aiModel">Model</label>
+                    <input id="aiModel" type="text" placeholder="gpt-4.1-mini" value="gpt-4.1-mini">
+                    <div class="hint">Erişimin olan bir OpenAI modeli yaz.</div>
+                  </div>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="aiSaveKey">Anahtarı kaydet</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="aiClearKey">Anahtarı sil</button>
+                </div>
+              </div>
+
+              <div id="aiResult" class="ai-result">
+                <h4>Tahmini sonuç</h4>
+                <div class="ai-kcal"><span id="aiTotalKcal">0</span> <span>kcal</span></div>
+                <div class="ai-range" id="aiRange"></div>
+                <div class="ai-breakdown" id="aiBreakdown"></div>
+                <div class="ai-note" id="aiNote"></div>
+                <div class="ai-warn">Not: Bu bir tahmindir. Porsiyon, marka, yağ miktarı ve pişirme yöntemine göre gerçek değer değişebilir. Yapay zeka kesin bilgi uydurmak yerine belirsizliği göstermelidir.</div>
+                <div class="ai-result-actions">
+                  <button type="button" class="btn btn-primary" id="aiApplyBtn">Günlüğe ekle</button>
+                  <button type="button" class="btn btn-ghost" id="aiCopyBtn">Sonucu kopyala</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="log-header">
+            <h3>Günlüğüm</h3>
+            <div class="date-nav">
+              <button class="icon-btn" id="prevDay" type="button" aria-label="Önceki gün">‹</button>
+              <div class="dlabel" id="dateLabel">${escapeHtml(fmtDate(date))}${date===todayStr() ? ' <span style="color:var(--acc);font-weight:800">(Bugün)</span>' : ''}</div>
+              <button class="icon-btn" id="nextDay" type="button" aria-label="Sonraki gün">›</button>
+            </div>
+          </div>
+
+          <div class="meal-list" id="mealList">
+            ${entries.length === 0 ? `
+              <div class="empty-state">
+                <div class="illus">🍃</div>
+                <p>Bu gün için henüz kayıt yok.<br>Yediğin bir şeyi ekleyerek başla.</p>
+              </div>` : entries.map(e => mealRowHtml(e)).join('')}
+          </div>
+
+          <div class="day-total">
+            <div>
+              <div class="tlabel">Günlük toplam</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">${entries.length} kayıt</div>
+            </div>
+            <div class="tval">${formatKcal(total)} <span>kcal</span></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <p class="card-title">Son 7 gün <span class="subtle">Seçili güne göre</span></p>
+          <div class="history-list">
+            ${days.map(d => {
+              const pcent = target>0 ? clamp((d.total/target)*100,0,100) : 0;
+              const overDay = target>0 && d.total>target;
+              const active = d.iso === date;
+              return `
+              <div class="history-item" data-date="${d.iso}" style="${active?'background:#F7FAF7;margin:0 -8px;padding:12px 8px;border-radius:10px;':''}">
+                <div class="hdate">
+                  <div class="d" style="${active?'color:var(--acc);':''}">${escapeHtml(shortDate(d.iso))}</div>
+                  <div class="w">${escapeHtml(weekdayTr(d.iso))}</div>
+                </div>
+                <div class="hbar-wrap">
+                  <div class="hbar"><div class="fill ${overDay?'over':''}" style="width:${pcent}%"></div></div>
+                  <div class="hmeta">${d.total>0 ? (Math.round(target? (d.total/target)*100:0) + '% hedef') : 'Kayıt yok'}</div>
+                </div>
+                <div class="hkcal">${formatKcal(d.total)} <span class="of">/ ${formatKcal(target)}</span></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Kıvam · Verilerin bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir.</div>
+  </div>
+
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Profili düzenle">
+      <div class="modal-head">
+        <div>
+          <h3>Profili düzenle</h3>
+          <p>Bilgilerini güncelle, günlük hedefin yeniden hesaplansın.</p>
+        </div>
+        <button class="icon-btn" id="closeProfileModal" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="pmError" class="error"></div>
+        <form id="profileForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="pmName">Adın</label>
+              <input id="pmName" type="text" value="${escapeHtml(name)}" maxlength="40">
+            </div>
+            <div class="field">
+              <label>Cinsiyet</label>
+              <div class="radio-group">
+                <label class="radio-pill"><input type="radio" name="pmSex" value="male" ${p.sex!=='female'?'checked':''}><span>Erkek</span></label>
+                <label class="radio-pill"><input type="radio" name="pmSex" value="female" ${p.sex==='female'?'checked':''}><span>Kadın</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pmAge">Yaş</label>
+              <input id="pmAge" type="number" min="10" max="100" value="${p.age||''}">
+            </div>
+            <div class="field">
+              <label for="pmHeight">Boy (cm)</label>
+              <input id="pmHeight" type="number" min="100" max="230" value="${p.height||''}">
+            </div>
+            <div class="field">
+              <label for="pmWeight">Kilo (kg)</label>
+              <input id="pmWeight" type="number" min="30" max="250" step="0.1" value="${p.weight||''}">
+            </div>
+            <div class="field">
+              <label for="pmTargetWeight">Hedef kilo (kg)</label>
+              <input id="pmTargetWeight" type="number" min="30" max="250" step="0.1" value="${p.targetWeight||''}">
+            </div>
+            <div class="field span-2">
+              <label for="pmActivity">Hareket düzeyi</label>
+              <select id="pmActivity">
+                ${Object.entries(ACTIVITY).map(([k,v])=>`<option value="${k}" ${p.activity===k?'selected':''}>${v.label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="pmGoal">Hedef</label>
+              <select id="pmGoal">
+                ${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${p.goal===k?'selected':''}>${v.label} — ${v.hint}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="calc-box" style="margin-top:16px;">
+            <div class="calc-label"><b>Önerilen günlük hedef</b>Hesaplanan değeri kullanabilir veya aşağıdan elle ayarlayabilirsin.</div>
+            <div class="calc-val"><span id="pmTargetPreview">-</span> <span>kcal/gün</span></div>
+          </div>
+          <div class="field" style="margin-top:14px;max-width:260px;">
+            <label for="pmTargetManual">Günlük hedef (kcal)</label>
+            <input id="pmTargetManual" type="number" min="800" max="6000" step="10" value="${p.dailyTarget||''}">
+            <div class="hint">Bu alan otomatik doldurulur, istersen elle değiştirebilirsin.</div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cancelProfileModal" type="button">Vazgeç</button>
+        <button class="btn btn-primary" id="saveProfileModal" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>`;
+
+  bindAppEvents(username, user);
+}
+
+function mealRowHtml(e){
+  const isAI = e && e.source === 'ai';
+  const conf = isAI && e.ai && e.ai.confidence ? e.ai.confidence : null;
+  const range = isAI && e.ai && e.ai.min_kcal && e.ai.max_kcal ? (' ('+formatKcal(e.ai.min_kcal)+'-'+formatKcal(e.ai.max_kcal)+')') : '';
+  const metaParts = [mealLabel(e.meal), e.grams ? (e.grams + ' g') : null, e.time || null];
+  if(isAI) metaParts.push('AI tahmini' + (conf ? ', güven: '+conf : '') + range);
+  const meta = metaParts.filter(Boolean).join(' · ');
+  const safeName = escapeHtml(e.name || '');
+  return `
+    <div class="meal-item" data-id="${escapeHtml(e.id)}">
+      <div class="meal-icon">${mealIcon(e.meal)}</div>
+      <div class="meal-info">
+        <div class="meal-name" title="${safeName}">${safeName}${isAI ? ' <span style="color:#8A9890;font-weight:600;font-size:.78rem;">(AI)</span>' : ''}</div>
+        <div class="meal-meta">${escapeHtml(meta)}</div>
+      </div>
+      <div class="meal-kcal">${formatKcal(e.kcal)} <span>kcal</span></div>
+      <button class="meal-del" type="button" data-del="${escapeHtml(e.id)}" aria-label="Sil" title="Kaydı sil">✕</button>
+    </div>`;
+}
+
+
+function getTip(p, total, target, remaining){
+  if(!target) return 'Profilini tamamla ki sana uygun bir günlük hedef hesaplayalım.';
+  if(total === 0) return 'Güne dengeli bir öğünle başlamak iyi gider. İlk kaydını eklediğinde ilerlemeni burada göreceksin.';
+  if(remaining < 0) return 'Bugün hedefin biraz üzerine çıkmışsın. Sorun değil; bir sonraki öğünü daha hafif seçerek dengeleyebilirsin.';
+  if(remaining <= target * 0.15) return 'Hedefine çok yaklaştın. Kalan kalorini küçük ve doyurucu bir atıştırmalıkla değerlendirebilirsin.';
+  if(remaining > target * 0.6) return 'Günün büyük kısmı önünde. Öğünlerini dengeleyerek hedefe rahatça ulaşabilirsin.';
+  return 'Gayet dengeli gidiyorsun. Öğünlerini kaydetmeye devam et, kalan miktarı burada takip edebilirsin.';
+}
+
+
+/* ===========================
+   EVENTS & ACTIONS
+   =========================== */
+function bindAppEvents(username, user){
+  const $ = (id)=>document.getElementById(id);
+
+  $('btnLogout').onclick = ()=>{ clearSession(); render(); };
+  $('btnProfile').onclick = ()=> openProfileModal();
+  $('btnEditProfile2').onclick = ()=> openProfileModal();
+  $('closeProfileModal').onclick = closeProfileModal;
+  $('cancelProfileModal').onclick = closeProfileModal;
+  $('profileModal').addEventListener('click', (e)=>{ if(e.target.id==='profileModal') closeProfileModal(); });
+
+  // day nav
+  $('prevDay').onclick = ()=>{ state.selectedDate = shiftDate(state.selectedDate, -1); render(); };
+  $('nextDay').onclick = ()=>{ state.selectedDate = shiftDate(state.selectedDate, 1); render(); };
+
+  // history click
+  document.querySelectorAll('.history-item[data-date]').forEach(el=>{
+    el.onclick = ()=>{ state.selectedDate = el.getAttribute('data-date'); render(); };
+  });
+
+  // delete
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.getAttribute('data-del');
+      const ctx = getCtx(); if(!ctx) return;
+      ctx.user.entries = ctx.user.entries.filter(e=>e.id !== id);
+      persistUser(ctx.username, ctx.user);
+      render();
+    };
+  });
+
+  // profile form live preview
+  const pmForm = $('profileForm');
+  const pmPreview = ()=>{
+    const prof = readProfileModal();
+    const t = calcTarget(prof);
+    $('pmTargetPreview').textContent = t.target ? formatKcal(t.target) : '-';
+    const manual = $('pmTargetManual');
+    if(!manual.dataset.touched) manual.value = t.target || '';
+  };
+  pmForm.addEventListener('input', pmPreview);
+  pmForm.addEventListener('change', pmPreview);
+  $('pmTargetManual').addEventListener('input', ()=>{ $('pmTargetManual').dataset.touched = '1'; });
+  pmPreview();
+  $('saveProfileModal').onclick = ()=> saveProfileModal();
+
+  // add form
+  setupAddForm(username, user);
+  setupAIPanel(username, user);
+}
+
+function openProfileModal(){
+  const m = document.getElementById('profileModal');
+  if(m){ m.classList.add('show'); const man=document.getElementById('pmTargetManual'); if(man) man.dataset.touched=''; }
+}
+function closeProfileModal(){
+  const m = document.getElementById('profileModal');
+  if(m) m.classList.remove('show');
+}
+
+function readProfileModal(){
+  const sex = (document.querySelector('input[name="pmSex"]:checked')||{}).value || 'male';
+  return {
+    sex,
+    age: parseInt(document.getElementById('pmAge').value,10) || 0,
+    height: parseFloat(document.getElementById('pmHeight').value) || 0,
+    weight: parseFloat(document.getElementById('pmWeight').value) || 0,
+    targetWeight: parseFloat(document.getElementById('pmTargetWeight').value) || 0,
+    activity: document.getElementById('pmActivity').value || 'sedentary',
+    goal: document.getElementById('pmGoal').value || 'maintain'
+  };
+}
+
+function saveProfileModal(){
+  const err = document.getElementById('pmError');
+  err.classList.remove('show'); err.textContent='';
+  const profile = readProfileModal();
+  const nameVal = (document.getElementById('pmName').value||'').trim();
+  if(nameVal.length < 2){ err.textContent='Lütfen adını yaz.'; err.classList.add('show'); return; }
+  if(!profile.age || profile.age < 10 || profile.age > 100){ err.textContent='Geçerli bir yaş gir (10-100).'; err.classList.add('show'); return; }
+  if(!profile.height || profile.height < 100 || profile.height > 230){ err.textContent='Geçerli bir boy gir (100-230 cm).'; err.classList.add('show'); return; }
+  if(!profile.weight || profile.weight < 30 || profile.weight > 250){ err.textContent='Geçerli bir kilo gir (30-250 kg).'; err.classList.add('show'); return; }
+  const t = calcTarget(profile);
+  const manual = parseInt(document.getElementById('pmTargetManual').value,10);
+  profile.dailyTarget = (manual && manual>=800 && manual<=6000) ? manual : t.target;
+  profile.bmr = t.bmr; profile.tdee = t.tdee;
+  profile.onboarded = true; profile.updatedAt = new Date().toISOString();
+  const ctx = getCtx(); if(!ctx) return render();
+  ctx.user.name = nameVal; ctx.user.profile = profile;
+  persistUser(ctx.username, ctx.user);
+  state.editingProfile = false;
+  render();
+}
+function shiftDate(iso, delta){
+  const d = new Date(iso+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+/* ===========================
+   ADD FOOD / SUGGESTIONS
+   =========================== */
+let selectedFood = null; // {name,kcal,portion} from DB or null
+
+function setupAddForm(username, user){
+  selectedFood = null;
+  state.suggestIndex = -1;
+  const nameInput = document.getElementById('foodName');
+  const gramsInput = document.getElementById('foodGrams');
+  const mealInput = document.getElementById('foodMeal');
+  const manualWrap = document.getElementById('manualKcalWrap');
+  const manualKcal = document.getElementById('foodKcalManual');
+  const toggleManual = document.getElementById('toggleManual');
+  const suggestList = document.getElementById('suggestList');
+  const previewText = document.getElementById('calcPreviewText');
+  const previewVal = document.getElementById('calcPreviewVal');
+  const form = document.getElementById('addForm');
+
+  function updatePreview(){
+    const grams = parseFloat(gramsInput.value);
+    const name = nameInput.value.trim();
+    if(state.manualKcal){
+      const kcal = parseFloat(manualKcal.value);
+      if(name && kcal>0){
+        previewText.textContent = `${name}${grams? ' · '+grams+' g':''} için manuel kalori.`;
+        previewVal.textContent = formatKcal(kcal) + ' kcal';
+      } else {
+        previewText.textContent = 'Yemek adı ve kaloriyi gir.';
+        previewVal.textContent = '';
+      }
+      return;
+    }
+    if(selectedFood && grams > 0){
+      const kcal = Math.round(selectedFood.kcal * grams / 100);
+      previewText.textContent = `${selectedFood.name} · ${grams} g (100g = ${selectedFood.kcal} kcal)`;
+      previewVal.textContent = formatKcal(kcal) + ' kcal';
+    } else if(selectedFood){
+      previewText.textContent = `${selectedFood.name} seçildi. Gramaj gir. (100g = ${selectedFood.kcal} kcal)`;
+      previewVal.textContent = '';
+    } else if(name && grams>0){
+      previewText.textContent = 'Bu yemek listede yok. Kaloriyi manuel girebilir veya listeden bir yemek seçebilirsin.';
+      previewVal.textContent = '';
+    } else {
+      previewText.textContent = 'Bir yemek seç veya yaz, gramaj gir.';
+      previewVal.textContent = '';
+    }
+  }
+
+  function showSuggestions(){
+    const q = nameInput.value.trim().toLocaleLowerCase('tr');
+    if(!q){ suggestList.classList.remove('show'); suggestList.innerHTML=''; return; }
+    const matches = FOOD_DB.filter(f=>f.name.toLocaleLowerCase('tr').includes(q)).slice(0,8);
+    if(matches.length === 0){
+      suggestList.innerHTML = '<div class="suggest-empty">Listede bulunamadı. İstersen kaloriyi manuel girebilirsin.</div>';
+      suggestList.classList.add('show');
+      return;
+    }
+    suggestList.innerHTML = matches.map((f,i)=>`
+      <div class="suggest-item ${i===state.suggestIndex?'active':''}" data-idx="${i}" data-name="${escapeHtml(f.name)}">
+        <div>
+          <div class="nm">${escapeHtml(f.name)}</div>
+          ${f.portion ? `<div class="meta" style="white-space:normal;margin-top:2px;">${escapeHtml(f.portion)}</div>` : ''}
+        </div>
+        <div class="meta">${f.kcal} kcal / 100g</div>
+      </div>`).join('');
+    suggestList.classList.add('show');
+    suggestList.querySelectorAll('.suggest-item[data-name]').forEach(el=>{
+      el.onmousedown = (ev)=>{ ev.preventDefault(); pickFood(el.getAttribute('data-name')); };
+    });
+  }
+
+  function pickFood(name){
+    const f = FOOD_DB.find(x=>x.name === name);
+    if(!f) return;
+    selectedFood = f;
+    nameInput.value = f.name;
+    suggestList.classList.remove('show');
+    state.suggestIndex = -1;
+    // default grams if empty
+    if(!gramsInput.value) gramsInput.value = 100;
+    updatePreview();
+    gramsInput.focus();
+  }
+
+  nameInput.addEventListener('input', ()=>{
+    // if user edits after selecting, clear selection unless exact match
+    const v = nameInput.value.trim();
+    if(!selectedFood || selectedFood.name !== v) selectedFood = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr')) || null;
+    state.suggestIndex = -1;
+    showSuggestions();
+    updatePreview();
+  });
+  nameInput.addEventListener('focus', showSuggestions);
+  nameInput.addEventListener('blur', ()=>{ setTimeout(()=>suggestList.classList.remove('show'), 150); });
+  nameInput.addEventListener('keydown', (e)=>{
+    const items = suggestList.querySelectorAll('.suggest-item[data-name]');
+    if(!items.length) return;
+    if(e.key === 'ArrowDown'){ e.preventDefault(); state.suggestIndex = Math.min(state.suggestIndex+1, items.length-1); showSuggestions(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); state.suggestIndex = Math.max(state.suggestIndex-1, 0); showSuggestions(); }
+    else if(e.key === 'Enter' && state.suggestIndex >= 0 && items[state.suggestIndex]){
+      e.preventDefault(); pickFood(items[state.suggestIndex].getAttribute('data-name'));
+    } else if(e.key === 'Escape'){ suggestList.classList.remove('show'); }
+  });
+
+  gramsInput.addEventListener('input', updatePreview);
+  manualKcal.addEventListener('input', updatePreview);
+
+  toggleManual.onclick = ()=>{
+    state.manualKcal = !state.manualKcal;
+    manualWrap.classList.toggle('hidden', !state.manualKcal);
+    toggleManual.textContent = state.manualKcal ? 'Otomatik hesaplamaya dön' : 'Kaloriyi manuel girmek istiyorum';
+    updatePreview();
+  };
+
+  form.onsubmit = (e)=>{
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const grams = parseFloat(gramsInput.value) || 0;
+    const meal = mealInput.value || 'lunch';
+    let kcal = 0;
+    let kcalPer100 = null;
+
+    if(state.manualKcal){
+      kcal = Math.round(parseFloat(manualKcal.value) || 0);
+    } else if(selectedFood && grams > 0){
+      kcalPer100 = selectedFood.kcal;
+      kcal = Math.round(selectedFood.kcal * grams / 100);
+    } else if(selectedFood && !grams){
+      // if no grams but food selected, treat as 100g
+      kcalPer100 = selectedFood.kcal;
+      kcal = Math.round(selectedFood.kcal);
+    } else {
+      // try exact match
+      const f = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
+      if(f && grams>0){ kcalPer100=f.kcal; kcal = Math.round(f.kcal * grams / 100); }
+      else if(f){ kcalPer100=f.kcal; kcal = Math.round(f.kcal); }
+    }
+
+    if(!name){ alert('Lütfen yemek adını yaz.'); nameInput.focus(); return; }
+    if(kcal <= 0){
+      // prompt manual
+      if(!state.manualKcal){
+        alert('Kalori hesaplanamadı. Listeden bir yemek seçip gramaj girebilir veya "Kaloriyi manuel girmek istiyorum" seçeneğini kullanabilirsin.');
+        return;
+      }
+      alert('Lütfen geçerli bir kalori değeri gir.');
+      manualKcal.focus();
+      return;
+    }
+
+    const ctx = getCtx(); if(!ctx) return render();
+    const entry = {
+      id: uid(),
+      date: state.selectedDate,
+      name,
+      grams: grams > 0 ? grams : null,
+      kcal,
+      kcalPer100,
+      meal,
+      time: state.selectedDate === todayStr() ? nowTime() : '',
+      createdAt: new Date().toISOString()
+    };
+    ctx.user.entries.push(entry);
+    persistUser(ctx.username, ctx.user);
+
+    // reset form (keep meal)
+    selectedFood = null;
+    nameInput.value = '';
+    gramsInput.value = '';
+    manualKcal.value = '';
+    state.suggestIndex = -1;
+    suggestList.classList.remove('show');
+    updatePreview();
+    render();
+    // focus back to name after render
+    setTimeout(()=>{ const n=document.getElementById('foodName'); if(n) n.focus(); }, 50);
+  };
+
+  // preselect meal based on time
+  const h = new Date().getHours();
+  if(h < 11) mealInput.value = 'breakfast';
+  else if(h < 16) mealInput.value = 'lunch';
+  else if(h < 22) mealInput.value = 'dinner';
+  else mealInput.value = 'snack';
+
+  updatePreview();
+}
+
+/* ===========================
+   AI ESTIMATOR
+   =========================== */
+const AI_SETTINGS_KEY = 'kivam_ai_settings';
+function loadAISettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || '{}');
+    return { apiKey: s.apiKey || '', model: s.model || 'gpt-4.1-mini' };
+  }catch(e){ return {apiKey:'', model:'gpt-4.1-mini'}; }
+}
+function saveAISettings(s){ localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(s)); }
+
+let lastAIResult = null;
+
+function setupAIPanel(username, user){
+  const $ = (id)=>document.getElementById(id);
+  const modeManual = modeManual;
+  const modeAI = modeAI;
+  const manualPane = manualPane;
+  const aiPane = aiPane;
+  if(!modeManual || !modeAI) return;
+
+  function setMode(mode){
+    const isAI = mode === 'ai';
+    modeManual.classList.toggle('active', !isAI);
+    modeAI.classList.toggle('active', isAI);
+    manualPane.classList.toggle('hidden', isAI);
+    aiPane.classList.toggle('hidden', !isAI);
+  }
+  modeManual.onclick = ()=>setMode('manual');
+  modeAI.onclick = ()=>setMode('ai');
+
+  // preselect AI meal based on time
+  const mealSel = aiMeal;
+  const h = new Date().getHours();
+  if(h < 11) mealSel.value = 'breakfast';
+  else if(h < 16) mealSel.value = 'lunch';
+  else if(h < 22) mealSel.value = 'dinner';
+  else mealSel.value = 'snack';
+
+  // settings
+  const settings = loadAISettings();
+  aiApiKey.value = settings.apiKey || '';
+  aiModel.value = settings.model || 'gpt-4.1-mini';
+  aiSettingsBtn.onclick = ()=>{ aiSettings.classList.toggle('hidden'); };
+  aiSaveKey.onclick = ()=>{
+    const s = { apiKey: aiApiKey.value.trim(), model: (aiModel.value.trim() || 'gpt-4.1-mini') };
+    saveAISettings(s);
+    setAIStatus('Ayarlar kaydedildi.', false);
+  };
+  aiClearKey.onclick = ()=>{
+    saveAISettings({apiKey:'', model: aiModel.value.trim() || 'gpt-4.1-mini'});
+    aiApiKey.value='';
+    setAIStatus('API anahtarı silindi.', false);
+  };
+
+  aiCalcBtn.onclick = ()=> runAICalc();
+  aiApplyBtn.onclick = ()=> applyAIResult();
+  aiCopyBtn.onclick = ()=> copyAIResult();
+}
+
+function setAIStatus(msg, isErr){
+  const el = document.getElementById('aiStatus');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('err', !!isErr);
+}
+
+function getAISettingsFromUI(){
+  const keyEl = document.getElementById('aiApiKey');
+  const modelEl = document.getElementById('aiModel');
+  const apiKey = (keyEl ? keyEl.value.trim() : '') || loadAISettings().apiKey || '';
+  const model = (modelEl ? modelEl.value.trim() : '') || loadAISettings().model || 'gpt-4.1-mini';
+  return {apiKey, model};
+}
+
+async function runAICalc(){
+  const desc = (document.getElementById('aiInput').value || '').trim();
+  const btn = document.getElementById('aiCalcBtn');
+  const resultEl = document.getElementById('aiResult');
+  resultEl.classList.remove('show');
+  lastAIResult = null;
+
+  if(!desc){
+    setAIStatus('Lütfen yediğini detaylıca yaz.', true);
+    return;
+  }
+  const {apiKey, model} = getAISettingsFromUI();
+  if(!apiKey){
+    setAIStatus('API anahtarı gerekli. "API ayarları" kısmından OpenAI API anahtarını gir.', true);
+    document.getElementById('aiSettings').classList.remove('hidden');
+    return;
+  }
+
+  // persist model choice (and key if typed) for convenience
+  saveAISettings({apiKey, model});
+
+  btn.disabled = true;
+  btn.textContent = 'Hesaplanıyor...';
+  setAIStatus('Yapay zeka hesaplarken dürüst bir tahmin üretmeye çalışıyor...', false);
+
+  try{
+    const system = [
+      'Sen bir kalori tahmin asistanısın. Kullanıcının Türkçe yemek tarifini analiz et.',
+      'HER KOŞULDA DÜRÜST OL:',
+      '- Kesin olmayan gramaj/porsiyon için makul varsayımlar yap ve bunu açıkça belirt.',
+      '- Bilmediğin bir marka/ev yemeği/yağ miktarı varsa uydurma; belirsizliği söyle ve aralık ver.',
+      '- Tahminleri gerçekçi tut; abartma veya küçümseme.',
+      '- Pişirme yöntemi (kızartma, yağ ekleme, sos vb.) belirtilmediyse bunun kaloriye etkisini not et.',
+      '- Kullanıcı çok az bilgi verdiyse bunu dürüstçe söyle ve geniş bir aralık ver.',
+      '',
+      'SADECE geçerli JSON döndür (başka metin yok). Şema:',
+      '{',
+      '  "total_kcal": number,',
+      '  "min_kcal": number,',
+      '  "max_kcal": number,',
+      '  "confidence": "yüksek"|"orta"|"düşük",',
+      '  "summary": "kısa Türkçe özet",',
+      '  "items": [',
+      '    {"name":"...", "amount":"...", "kcal": number, "note":"kısa not/varsayım"}',
+      '  ],',
+      '  "assumptions": ["..."],',
+      '  "honesty_note": "kullanıcıya dürüst, net açıklama (Türkçe)"',
+      '}',
+      '',
+      'Kurallar:',
+      '- total_kcal mantıklı bir nokta tahmin olsun; min/max belirsizliği yansıtsın.',
+      '- items içindeki kcal toplamı yaklaşık total_kcal ile uyumlu olsun.',
+      '- Türkçe yaz.',
+      '- Güvenlik/sağlık teşhisi verme; sadece kalori tahmini yap.'
+    ].join('\n');
+
+    const userMsg = 'Yemek açıklaması:\n' + desc;
+
+    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: userMsg }
+        ]
+      })
+    });
+
+    if(!resp.ok){
+      let errText = 'API hatası (' + resp.status + ')';
+      try{
+        const err = await resp.json();
+        if(err && err.error && err.error.message) errText += ': ' + err.error.message;
+      }catch(e){
+        try{ errText += ': ' + (await resp.text()).slice(0,200); }catch(_){}
+      }
+      throw new Error(errText);
+    }
+
+    const data = await resp.json();
+    const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if(!content) throw new Error('Modelden boş yanıt geldi.');
+
+    let parsed;
+    try{ parsed = JSON.parse(content); }
+    catch(e){ throw new Error('Model yanıtı JSON formatında okunamadı. Tekrar dene.'); }
+
+    const normalized = normalizeAIResult(parsed, desc);
+    lastAIResult = normalized;
+    renderAIResult(normalized);
+    setAIStatus('Tahmin hazır. Aşağıdan kontrol edip günlüğe ekleyebilirsin.', false);
+  } catch(err){
+    console.error(err);
+    setAIStatus((err && err.message) ? err.message : 'Hesaplama sırasında bir hata oluştu.', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Hesapla';
+  }
+}
+
+function normalizeAIResult(raw, desc){
+  const toNum = (v)=>{ const n = Number(v); return Number.isFinite(n) ? n : 0; };
+  const total = Math.max(0, Math.round(toNum(raw.total_kcal)));
+  let min = Math.max(0, Math.round(toNum(raw.min_kcal)));
+  let max = Math.max(0, Math.round(toNum(raw.max_kcal)));
+  if(!min) min = total ? Math.round(total*0.85) : 0;
+  if(!max) max = total ? Math.round(total*1.15) : 0;
+  if(min > max){ const t=min; min=max; max=t; }
+  const confRaw = String(raw.confidence || '').toLowerCase();
+  const confidence = confRaw.includes('yüks') || confRaw.includes('yuksek') ? 'yüksek'
+                   : confRaw.includes('düş') || confRaw.includes('dusuk') ? 'düşük'
+                   : 'orta';
+  const items = Array.isArray(raw.items) ? raw.items.slice(0,20).map(it=>({
+    name: String(it && it.name || 'Kalem').slice(0,80),
+    amount: String(it && it.amount || '').slice(0,60),
+    kcal: Math.max(0, Math.round(toNum(it && it.kcal))),
+    note: String(it && it.note || '').slice(0,160)
+  })) : [];
+  const assumptions = Array.isArray(raw.assumptions) ? raw.assumptions.slice(0,8).map(a=>String(a).slice(0,180)) : [];
+  const summary = String(raw.summary || desc).slice(0,160);
+  const honesty = String(raw.honesty_note || 'Bu bir tahmindir; porsiyon ve malzemelere göre değişebilir.').slice(0,500);
+  return { total_kcal: total, min_kcal: min, max_kcal: max, confidence, summary, items, assumptions, honesty_note: honesty, source_desc: desc };
+}
+
+function renderAIResult(r){
+  const resultEl = document.getElementById('aiResult');
+  document.getElementById('aiTotalKcal').textContent = formatKcal(r.total_kcal);
+  const range = document.getElementById('aiRange');
+  range.textContent = 'Tahmini aralık: ' + formatKcal(r.min_kcal) + ' - ' + formatKcal(r.max_kcal) + ' kcal · Güven: ' + r.confidence;
+
+  const breakdown = document.getElementById('aiBreakdown');
+  if(r.items && r.items.length){
+    breakdown.innerHTML = r.items.map(it => `
+      <div class="ai-item">
+        <div>
+          <div class="n">${escapeHtml(it.name || '')}</div>
+          <div class="d">${escapeHtml([it.amount, it.note].filter(Boolean).join(' · '))}</div>
+        </div>
+        <div class="k">${formatKcal(it.kcal)} kcal</div>
+      </div>
+    `).join('');
+  } else {
+    breakdown.innerHTML = '<div class="muted" style="font-size:.85rem;">Kalem dökümü verilmedi; toplam tahmin gösteriliyor.</div>';
+  }
+
+  const note = document.getElementById('aiNote');
+  const assumptions = (r.assumptions && r.assumptions.length)
+    ? '<div style="margin-top:8px;"><strong>Varsayımlar:</strong><ul style="margin:6px 0 0 18px;padding:0;">' + r.assumptions.map(a=>'<li>'+escapeHtml(a)+'</li>').join('') + '</ul></div>'
+    : '';
+  note.innerHTML = '<strong>Dürüst not:</strong> ' + escapeHtml(r.honesty_note || '') + assumptions;
+  resultEl.classList.add('show');
+}
+function applyAIResult(){
+  if(!lastAIResult){ setAIStatus('Önce bir hesaplama yap.', true); return; }
+  const ctx = getCtx(); if(!ctx) return render();
+  const meal = (document.getElementById('aiMeal').value || 'lunch');
+  const r = lastAIResult;
+  const name = r.summary || 'Yapay zeka tahmini öğün';
+  const entry = {
+    id: uid(),
+    date: state.selectedDate,
+    name: name,
+    grams: null,
+    kcal: Math.max(0, Math.round(Number(r.total_kcal)||0)),
+    kcalPer100: null,
+    meal: meal,
+    time: state.selectedDate === todayStr() ? nowTime() : '',
+    createdAt: new Date().toISOString(),
+    source: 'ai',
+    ai: {
+      min_kcal: r.min_kcal,
+      max_kcal: r.max_kcal,
+      confidence: r.confidence,
+      assumptions: r.assumptions,
+      honesty_note: r.honesty_note,
+      items: r.items,
+      original: r.source_desc
+    }
+  };
+  ctx.user.entries.push(entry);
+  persistUser(ctx.username, ctx.user);
+  lastAIResult = null;
+  render();
+  // after render, switch to AI tab and show confirmation
+  setTimeout(()=>{
+    const modeAI = document.getElementById('modeAI');
+    if(modeAI) modeAI.click();
+    setAIStatus('Kayıt günlüğe eklendi. Toplam: ' + formatKcal(entry.kcal) + ' kcal.', false);
+  }, 60);
+}
+
+async function copyAIResult(){
+  if(!lastAIResult) return;
+  const r = lastAIResult;
+  const lines = [];
+  lines.push('Kalori tahmini: ' + r.total_kcal + ' kcal (' + r.min_kcal + '-' + r.max_kcal + ')');
+  lines.push('Güven: ' + r.confidence);
+  lines.push('Özet: ' + r.summary);
+  if(r.items && r.items.length){
+    lines.push('Kalemler:');
+    r.items.forEach(it=> lines.push('- ' + it.name + (it.amount? ' ('+it.amount+')':'') + ': ' + it.kcal + ' kcal' + (it.note? ' — '+it.note:'')));
+  }
+  if(r.assumptions && r.assumptions.length){
+    lines.push('Varsayımlar:');
+    r.assumptions.forEach(a=> lines.push('- ' + a));
+  }
+  lines.push('Not: ' + r.honesty_note);
+  const text = lines.join('\n');
+  try{
+    await navigator.clipboard.writeText(text);
+    setAIStatus('Sonuç panoya kopyalandı.', false);
+  }catch(e){
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); setAIStatus('Sonuç panoya kopyalandı.', false); }
+    catch(_){ setAIStatus('Kopyalanamadı.', true); }
+    document.body.removeChild(ta);
+  }
+}
+
+// Boot
+render();
+</script>
+</body>
+</html>
