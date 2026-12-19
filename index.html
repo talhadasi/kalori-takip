@@ -234,6 +234,49 @@ button{cursor:pointer}
 .hidden{display:none !important}
 .footer-note{text-align:center;color:#8A9890;font-size:.78rem;margin-top:28px;padding:10px}
 
+/* Theme cards / settings */
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:800px){.theme-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:460px){.theme-grid{grid-template-columns:1fr}}
+.theme-card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:left;cursor:pointer;transition:all .18s ease}
+.theme-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.theme-card.active{border-color:#9FC2AE;box-shadow:0 0 0 3px rgba(61,122,90,.08)}
+.theme-swatch{height:64px;border-radius:12px;border:1px solid rgba(0,0,0,.05);margin-bottom:10px}
+.theme-name{font-weight:800;font-size:.9rem;color:var(--ink)}
+.theme-desc{font-size:.76rem;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* Theme overrides */
+body.theme-sunset{--bg:#FBF7F3;--bg2:#F6EFE8;--ink:#2C2522;--muted:#7A6F69;--acc:#C86A4A;--acc2:#A95438;--accSoft:#F9EEE9;--line:#EAE0D8;--warm:#D8956A;--warmSoft:#FBF0E8;background:
+  radial-gradient(1200px 500px at 10% -10%, #F7E8DB 0%, transparent 60%),
+  radial-gradient(900px 500px at 90% 0%, #FBEFE8 0%, transparent 55%),
+  linear-gradient(180deg,var(--bg) 0%, #F7F1EB 100%);}
+body.theme-ocean{--bg:#F4F7FA;--bg2:#EDF2F7;--ink:#1F2C36;--muted:#6C7A86;--acc:#2F6F98;--acc2:#255A7C;--accSoft:#EAF2F8;--line:#DCE7EF;--warm:#5B9FC4;--warmSoft:#EDF5FA;background:
+  radial-gradient(1200px 500px at 10% -10%, #DFEBF5 0%, transparent 60%),
+  radial-gradient(900px 500px at 90% 0%, #E8F1F8 0%, transparent 55%),
+  linear-gradient(180deg,var(--bg) 0%, #EFF4F8 100%);}
+body.theme-dark{--bg:#171C1A;--bg2:#1D2422;--ink:#ECF1EE;--muted:#A7B3AC;--acc:#7FC59A;--acc2:#6AAF87;--accSoft:#25322C;--line:#31403A;--warm:#E7A48A;--warmSoft:#3A2D29;background:
+  radial-gradient(1200px 500px at 10% -10%, #24312C 0%, transparent 60%),
+  radial-gradient(900px 500px at 90% 0%, #2A2A24 0%, transparent 55%),
+  linear-gradient(180deg,#171C1A 0%, #141918 100%);}
+body.theme-dark .card, body.theme-dark .meal-item, body.theme-dark .profile-card, body.theme-dark .date-nav, body.theme-dark .modal, body.theme-dark .food-suggest .suggest-list {background:#1E2523; border-color:#31403A;}
+body.theme-dark .logo{background:#24302B; box-shadow:none;}
+body.theme-dark .chip{background:#24302B; border-color:#31403A; color:#B8C5BE;}
+body.theme-dark .chip strong{color:#ECF1EE;}
+body.theme-dark .btn-ghost{background:#1E2523;border-color:#31403A;color:#D6DEDA;}
+body.theme-dark .btn-ghost:hover{background:#24302B;}
+body.theme-dark input, body.theme-dark select, body.theme-dark textarea{background:#18201E;color:#ECF1EE;border-color:#3A4A44;}
+body.theme-dark input::placeholder, body.theme-dark textarea::placeholder{color:#7F8B86;}
+body.theme-dark .calc-preview, body.theme-dark .profile-stats .pstat, body.theme-dark .history-item, body.theme-dark .ob-sum-card, body.theme-dark .ob-reveal, body.theme-dark .note{background:#202927;border-color:#31403A;}
+body.theme-dark .meal-icon{background:#283430}
+body.theme-dark .ring-bg{stroke:#31403A}
+body.theme-dark .topbar{border-bottom-color:#2A3632}
+body.theme-dark .meal-item:hover, body.theme-dark .history-item:hover{background:#232D2A}
+body.theme-dark .auth-side h1 .soft{color:#8FD0A8}
+body.theme-dark .theme-card{background:#1E2523}
+body.theme-dark .auth-tabs{background:#202927}
+body.theme-dark .auth-tab.active{background:#2A3632;color:#ECF1EE}
+body.theme-dark .manual-toggle{color:#A9B6AF}
+
 /* Onboarding wizard */
 .ob-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative;overflow:hidden}
 .ob-bg{position:absolute;inset:0;pointer-events:none}
@@ -363,6 +406,14 @@ button{cursor:pointer}
    =========================== */
 const APP_KEY = 'kivam_v1';
 const SESSION_KEY = 'kivam_session';
+let selectedFood = null;
+let state = {
+  authMode: 'login',
+  selectedDate: todayStr(),
+  editingProfile: false,
+  manualKcal: false,
+  suggestIndex: -1
+};
 function uid(){ return 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtDate(iso){ const [y,m,d]=iso.split('-'); const months=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara']; return parseInt(d,10)+' '+months[parseInt(m,10)-1]+' '+y; }
@@ -392,138 +443,358 @@ function hashPw(pw){ let h=2166136261; const s='kivam::'+pw; for(let i=0;i<s.len
    FOOD DATABASE (kcal per 100g)
    =========================== */
 const FOOD_DB = [
+  // ===== KAHVALTILIK / TEMEL =====
   {name:'Yumurta (haşlanmış)', kcal:155, portion:'1 adet (50g) = 78 kcal'},
-  {name:'Yumurta (sahanda)', kcal:196, portion:'1 adet = ~100 kcal'},
-  {name:'Yumurta (omlet)', kcal:154, portion:''},
-  {name:'Beyaz peynir', kcal:275, portion:'1 dilim (30g) = 83 kcal'},
+  {name:'Yumurta (rafadan)', kcal:155, portion:'1 adet (50g) = 78 kcal'},
+  {name:'Yumurta (sahanda/yağda)', kcal:196, portion:'1 adet (50g) = 98 kcal (yağ miktarına göre değişir)'},
+  {name:'Yumurta (omlet, sade)', kcal:154, portion:'2 yumurta (~120g) = ~185 kcal'},
+  {name:'Yumurta akı (haşlanmış)', kcal:52, portion:'1 adet akı (33g) = 17 kcal'},
+  {name:'Menemen (ev)', kcal:140, portion:'1 porsiyon (200g) = 280 kcal (yağ miktarına göre değişir)'},
+  {name:'Sucuklu yumurta (ev)', kcal:280, portion:'1 porsiyon (150g) = 420 kcal (tahmini)'},
+  {name:'Beyaz peynir (tam yağlı)', kcal:275, portion:'1 dilim (30g) = 83 kcal'},
+  {name:'Beyaz peynir (light)', kcal:180, portion:'1 dilim (30g) = 54 kcal'},
   {name:'Kaşar peyniri', kcal:337, portion:'1 dilim (30g) = 101 kcal'},
-  {name:'Lor peyniri', kcal:90, portion:''},
+  {name:'Tulum peyniri', kcal:363, portion:'1 dilim (30g) = 109 kcal'},
+  {name:'Lor peyniri', kcal:90, portion:'2 yemek kaşığı (50g) = 45 kcal'},
+  {name:'Labne', kcal:230, portion:'1 yemek kaşığı (20g) = 46 kcal'},
+  {name:'Krem peynir', kcal:340, portion:'1 yemek kaşığı (20g) = 68 kcal'},
+  {name:'Tereyağı', kcal:717, portion:'1 tatlı kaşığı (5g) = 36 kcal'},
+  {name:'Zeytinyağı', kcal:884, portion:'1 yemek kaşığı (10g) = 88 kcal'},
+  {name:'Bal', kcal:304, portion:'1 tatlı kaşığı (10g) = 30 kcal'},
+  {name:'Reçel', kcal:280, portion:'1 tatlı kaşığı (15g) = 42 kcal'},
+  {name:'Tahin', kcal:595, portion:'1 yemek kaşığı (15g) = 89 kcal'},
+  {name:'Pekmez', kcal:290, portion:'1 yemek kaşığı (15g) = 44 kcal'},
+  {name:'Tahin pekmez karışımı', kcal:540, portion:'1 yemek kaşığı (20g) = 108 kcal (tahmini)'},
+  {name:'Fıstık ezmesi', kcal:588, portion:'1 yemek kaşığı (20g) = 118 kcal'},
+  {name:'Süzme yoğurt', kcal:95, portion:'1 kase (150g) = 143 kcal'},
   {name:'Yoğurt (tam yağlı)', kcal:95, portion:'1 kase (200g) = 190 kcal'},
   {name:'Yoğurt (yarım yağlı)', kcal:61, portion:'1 kase (200g) = 122 kcal'},
+  {name:'Yoğurt (light)', kcal:45, portion:'1 kase (200g) = 90 kcal'},
+  {name:'Ayran', kcal:37, portion:'1 bardak (200ml) = 74 kcal'},
   {name:'Süt (tam yağlı)', kcal:62, portion:'1 bardak (200ml) = 124 kcal'},
   {name:'Süt (yarım yağlı)', kcal:47, portion:'1 bardak (200ml) = 94 kcal'},
-  {name:'Ayran', kcal:37, portion:'1 bardak (200ml) = 74 kcal'},
-  {name:'Zeytin (siyah)', kcal:115, portion:'5 adet = ~35 kcal'},
-  {name:'Zeytin (yeşil)', kcal:145, portion:'5 adet = ~45 kcal'},
-  {name:'Bal', kcal:304, portion:'1 tatlı kaşığı (10g) = 30 kcal'},
-  {name:'Tereyağı', kcal:717, portion:'1 tatlı kaşığı (5g) = 36 kcal'},
-  {name:'Reçel', kcal:280, portion:'1 tatlı kaşığı (15g) = 42 kcal'},
+  {name:'Süt (yağsız)', kcal:35, portion:'1 bardak (200ml) = 70 kcal'},
+  {name:'Kefir', kcal:52, portion:'1 bardak (200ml) = 104 kcal'},
+  {name:'Zeytin (siyah)', kcal:115, portion:'5 adet (~25g) = 29 kcal'},
+  {name:'Zeytin (yeşil)', kcal:145, portion:'5 adet (~25g) = 36 kcal'},
+
+  // ===== EKMEK / UNLU / FIRIN =====
   {name:'Beyaz ekmek', kcal:265, portion:'1 dilim (30g) = 80 kcal'},
   {name:'Tam buğday ekmeği', kcal:247, portion:'1 dilim (30g) = 74 kcal'},
+  {name:'Çavdar ekmeği', kcal:259, portion:'1 dilim (30g) = 78 kcal'},
+  {name:'Kepek ekmeği', kcal:250, portion:'1 dilim (30g) = 75 kcal'},
+  {name:'Lavaş', kcal:264, portion:'1 adet (~70g) = 185 kcal'},
+  {name:'Tortilla/lavaş (ince)', kcal:300, portion:'1 adet (~50g) = 150 kcal'},
+  {name:'Bazlama', kcal:280, portion:'100g = 280 kcal (tahmini)'},
   {name:'Simit', kcal:272, portion:'1 adet (100g) = 272 kcal'},
-  {name:'Poğaça', kcal:360, portion:'1 adet (80g) = 288 kcal'},
-  {name:'Pirinç pilavı', kcal:130, portion:'1 porsiyon (150g) = 195 kcal'},
-  {name:'Bulgur pilavı', kcal:120, portion:'1 porsiyon (150g) = 180 kcal'},
-  {name:'Makarna (pişmiş)', kcal:131, portion:'1 porsiyon (200g) = 262 kcal'},
+  {name:'Poğaça (peynirli)', kcal:360, portion:'1 adet (80g) = 288 kcal (tahmini)'},
+  {name:'Poğaça (zeytinli)', kcal:340, portion:'1 adet (80g) = 272 kcal (tahmini)'},
+  {name:'Açma (sade)', kcal:370, portion:'1 adet (90g) = 333 kcal (tahmini)'},
+  {name:'Börek (peynirli, tepsi, fırın)', kcal:320, portion:'1 dilim (100g) = 320 kcal (tahmini)'},
+  {name:'Börek (kıymalı, tepsi, fırın)', kcal:340, portion:'1 dilim (100g) = 340 kcal (tahmini)'},
+  {name:'Börek (ıspanaklı, tepsi, fırın)', kcal:280, portion:'1 dilim (100g) = 280 kcal (tahmini)'},
+  {name:'Börek (patatesli, tepsi, fırın)', kcal:300, portion:'1 dilim (100g) = 300 kcal (tahmini)'},
+  {name:'Su böreği (peynirli)', kcal:330, portion:'1 porsiyon (150g) = 495 kcal (tahmini)'},
+  {name:'Gözleme (peynirli, ev)', kcal:270, portion:'1 adet (180g) = 486 kcal (tahmini)'},
+  {name:'Gözleme (patatesli, ev)', kcal:250, portion:'1 adet (180g) = 450 kcal (tahmini)'},
+  {name:'Gözleme (kıymalı, ev)', kcal:290, portion:'1 adet (180g) = 522 kcal (tahmini)'},
+  {name:'Pide (kıymalı)', kcal:280, portion:'1 porsiyon (200g) = 560 kcal (tahmini)'},
+  {name:'Pide (peynirli)', kcal:300, portion:'1 porsiyon (200g) = 600 kcal (tahmini)'},
+  {name:'Pide (karışık)', kcal:310, portion:'1 porsiyon (220g) = 682 kcal (tahmini)'},
+  {name:'Lahmacun (ince, restoran)', kcal:235, portion:'1 adet (~120-140g) = ~300 kcal (tahmini)'},
+  {name:'Katmer (sade)', kcal:420, portion:'1 porsiyon (150g) = 630 kcal (tahmini)'},
+
+  // ===== ÇORBA =====
   {name:'Mercimek çorbası', kcal:56, portion:'1 kase (250g) = 140 kcal'},
+  {name:'Mercimek çorbası (tereyağlı, ev)', kcal:75, portion:'1 kase (250g) = 188 kcal (tahmini)'},
   {name:'Ezogelin çorbası', kcal:65, portion:'1 kase (250g) = 163 kcal'},
   {name:'Tarhana çorbası', kcal:75, portion:'1 kase (250g) = 188 kcal'},
   {name:'Domates çorbası', kcal:40, portion:'1 kase (250g) = 100 kcal'},
-  {name:'Tavuk göğsü (ızgara)', kcal:165, portion:'1 porsiyon (150g) = 248 kcal'},
-  {name:'Tavuk but (ızgara)', kcal:215, portion:'1 porsiyon (150g) = 323 kcal'},
-  {name:'Kırmızı et (ızgara)', kcal:250, portion:'1 porsiyon (150g) = 375 kcal'},
-  {name:'Kıyma (pişmiş)', kcal:260, portion:''},
-  {name:'Köfte (ızgara)', kcal:235, portion:'1 adet (40g) = 94 kcal'},
-  {name:'Balık (ızgara)', kcal:150, portion:'1 porsiyon (150g) = 225 kcal'},
-  {name:'Somon', kcal:208, portion:'1 porsiyon (150g) = 312 kcal'},
-  {name:'Ton balığı (suda)', kcal:116, portion:'1 kutu (80g) = 93 kcal'},
-  {name:'Nohut (pişmiş)', kcal:164, portion:'1 porsiyon (150g) = 246 kcal'},
-  {name:'Kuru fasulye (pişmiş)', kcal:127, portion:'1 porsiyon (200g) = 254 kcal'},
-  {name:'Mercimek (pişmiş)', kcal:116, portion:'1 porsiyon (200g) = 232 kcal'},
-  {name:'Zeytinyağlı sebze', kcal:110, portion:'1 porsiyon (200g) = 220 kcal'},
-  {name:'Menemen', kcal:140, portion:'1 porsiyon (200g) = 280 kcal'},
-  {name:'Karnıyarık', kcal:150, portion:'1 porsiyon (250g) = 375 kcal'},
-  {name:'Mantı', kcal:190, portion:'1 porsiyon (200g) = 380 kcal'},
-  {name:'Lahmacun', kcal:220, portion:'1 adet (120g) = 264 kcal'},
-  {name:'Pide (kıymalı)', kcal:260, portion:'1 porsiyon (150g) = 390 kcal'},
-  {name:'Döner (tavuk)', kcal:180, portion:'1 porsiyon (150g) = 270 kcal'},
-  {name:'Döner (et)', kcal:250, portion:'1 porsiyon (150g) = 375 kcal'},
-  {name:'Pizza', kcal:266, portion:'1 dilim (100g) = 266 kcal'},
-  {name:'Hamburger', kcal:295, portion:'1 adet = ~500-600 kcal'},
-  {name:'Patates kızartması', kcal:312, portion:'1 porsiyon (150g) = 468 kcal'},
-  {name:'Patates (haşlanmış)', kcal:87, portion:''},
-  {name:'Salata (yeşil, sadesi)', kcal:20, portion:'1 kase (150g) = 30 kcal'},
-  {name:'Cacık', kcal:60, portion:'1 kase (150g) = 90 kcal'},
-  {name:'Çoban salata', kcal:45, portion:'1 porsiyon (150g) = 68 kcal'},
-  {name:'Zeytinyağı', kcal:884, portion:'1 yemek kaşığı (10g) = 88 kcal'},
-  {name:'Elma', kcal:52, portion:'1 adet (150g) = 78 kcal'},
-  {name:'Muz', kcal:89, portion:'1 adet (120g) = 107 kcal'},
-  {name:'Portakal', kcal:47, portion:'1 adet (150g) = 71 kcal'},
-  {name:'Mandalina', kcal:53, portion:'1 adet (90g) = 48 kcal'},
-  {name:'Çilek', kcal:32, portion:'1 porsiyon (150g) = 48 kcal'},
-  {name:'Üzüm', kcal:69, portion:'1 porsiyon (150g) = 104 kcal'},
-  {name:'Karpuz', kcal:30, portion:'1 dilim (200g) = 60 kcal'},
-  {name:'Armut', kcal:57, portion:'1 adet (150g) = 86 kcal'},
-  {name:'Ceviz', kcal:654, portion:'2 tam (20g) = 131 kcal'},
-  {name:'Badem', kcal:579, portion:'10 adet (15g) = 87 kcal'},
-  {name:'Fındık', kcal:628, portion:'10 adet (15g) = 94 kcal'},
-  {name:'Fıstık (yer)', kcal:567, portion:'1 avuç (30g) = 170 kcal'},
-  {name:'Kuru kayısı', kcal:241, portion:'4 adet (40g) = 96 kcal'},
-  {name:'Sütlü çikolata', kcal:535, portion:'1 kare (10g) = 54 kcal'},
-  {name:'Bitter çikolata', kcal:550, portion:'1 kare (10g) = 55 kcal'},
-  {name:'Dondurma', kcal:207, portion:'1 top (70g) = 145 kcal'},
-  {name:'Bisküvi', kcal:480, portion:'2 adet (20g) = 96 kcal'},
-  {name:'Kek', kcal:350, portion:'1 dilim (80g) = 280 kcal'},
-  {name:'Baklava', kcal:430, portion:'1 dilim (50g) = 215 kcal'},
-  {name:'Sütlaç', kcal:130, portion:'1 kase (150g) = 195 kcal'},
-  {name:'Çay (şekersiz)', kcal:1, portion:'1 bardak = 1 kcal'},
-  {name:'Türk kahvesi (şekersiz)', kcal:2, portion:'1 fincan = 2 kcal'},
-  {name:'Kola', kcal:42, portion:'1 kutu (330ml) = 139 kcal'},
-  {name:'Meyve suyu', kcal:45, portion:'1 bardak (200ml) = 90 kcal'},
-  {name:'Yulaf ezmesi', kcal:389, portion:'1 porsiyon (50g) = 195 kcal'},
-  {name:'Salatalık', kcal:15, portion:''},
-  {name:'Domates', kcal:18, portion:'1 adet (100g) = 18 kcal'},
-  {name:'Havuç', kcal:41, portion:''},
-  {name:'Brokoli (pişmiş)', kcal:35, portion:''},
-  {name:'Ispanak (pişmiş)', kcal:23, portion:''}
-].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  {name:'Domates çorbası (kremalı/kaşarlı)', kcal:85, portion:'1 kase (250g) = 213 kcal (tahmini)'},
+  {name:'Yayla çorbası', kcal:70, portion:'1 kase (250g) = 175 kcal'},
+  {name:'Tavuk suyu çorbası (şehriyeli)', kcal:55, portion:'1 kase (250g) = 138 kcal'},
+  {name:'Sebze çorbası', kcal:35, portion:'1 kase (250g) = 88 kcal'},
+  {name:'İşkembe çorbası', kcal:90, portion:'1 kase (250g) = 225 kcal (tahmini)'},
 
-/* ===========================
-   CALORIE CALC (Mifflin-St Jeor)
-   =========================== */
+  // ===== EV YEMEKLERİ / ANA YEMEK =====
+  {name:'Pirinç pilavı (ev, yağlı)', kcal:130, portion:'1 porsiyon (150g) = 195 kcal'},
+  {name:'Pirinç pilavı (tereyağlı, ev)', kcal:150, portion:'1 porsiyon (150g) = 225 kcal (tahmini)'},
+  {name:'Bulgur pilavı (ev)', kcal:120, portion:'1 porsiyon (150g) = 180 kcal'},
+  {name:'Makarna (haşlanmış, sade)', kcal:131, portion:'1 porsiyon (200g) = 262 kcal'},
+  {name:'Makarna (domates soslu, ev)', kcal:145, portion:'1 porsiyon (250g) = 363 kcal (tahmini)'},
+  {name:'Makarna (kıymalı soslu, ev)', kcal:170, portion:'1 porsiyon (300g) = 510 kcal (tahmini)'},
+  {name:'Makarna (fırın, beşamel soslu, ev)', kcal:200, portion:'1 porsiyon (250g) = 500 kcal (tahmini)'},
+  {name:'Spagetti (bolonez, ev)', kcal:160, portion:'1 porsiyon (300g) = 480 kcal (tahmini)'},
+  {name:'Kuru fasulye (ev, zeytinyağlı/etsiz)', kcal:127, portion:'1 porsiyon (200g) = 254 kcal'},
+  {name:'Kuru fasulye (etli, ev)', kcal:155, portion:'1 porsiyon (250g) = 388 kcal (tahmini)'},
+  {name:'Nohut yemeği (ev, etsiz)', kcal:164, portion:'1 porsiyon (200g) = 328 kcal'},
+  {name:'Nohut yemeği (etli, ev)', kcal:190, portion:'1 porsiyon (250g) = 475 kcal (tahmini)'},
+  {name:'Mercimek yemeği (yeşil, ev)', kcal:116, portion:'1 porsiyon (200g) = 232 kcal'},
+  {name:'Barbunya (zeytinyağlı, ev)', kcal:140, portion:'1 porsiyon (200g) = 280 kcal'},
+  {name:'Bamya yemeği (ev)', kcal:90, portion:'1 porsiyon (200g) = 180 kcal (tahmini)'},
+  {name:'Taze fasulye (zeytinyağlı, ev)', kcal:90, portion:'1 porsiyon (200g) = 180 kcal'},
+  {name:'Ispanak yemeği (ev)', kcal:80, portion:'1 porsiyon (200g) = 160 kcal (tahmini)'},
+  {name:'Karnıyarık (ev)', kcal:150, portion:'1 porsiyon (250g) = 375 kcal (tahmini)'},
+  {name:'İmam bayıldı (ev)', kcal:140, portion:'1 porsiyon (200g) = 280 kcal (tahmini)'},
+  {name:'Musakka (ev)', kcal:170, portion:'1 porsiyon (220g) = 374 kcal (tahmini)'},
+  {name:'Patlıcan oturtma (ev)', kcal:160, portion:'1 porsiyon (220g) = 352 kcal (tahmini)'},
+  {name:'Biber dolması (ev)', kcal:150, portion:'1 adet (100g) = 150 kcal (tahmini)'},
+  {name:'Yaprak sarma (zeytinyağlı, ev)', kcal:160, portion:'5 adet (~120g) = 192 kcal (tahmini)'},
+  {name:'Yaprak sarma (etli, ev)', kcal:175, portion:'5 adet (~120g) = 210 kcal (tahmini)'},
+  {name:'Mantı (ev, yoğurtlu soslu)', kcal:220, portion:'1 porsiyon (250g) = 550 kcal (tahmini)'},
+  {name:'İçli köfte (kızarmış)', kcal:280, portion:'1 adet (90g) = 252 kcal (tahmini)'},
+  {name:'İçli köfte (haşlama)', kcal:210, portion:'1 adet (90g) = 189 kcal (tahmini)'},
+  {name:'Çiğ köfte (etsiz, hazır)', kcal:200, portion:'1 dürüm/porsiyon (120g) = 240 kcal (tahmini)'},
+  {name:'Kısır (ev)', kcal:180, portion:'1 porsiyon (200g) = 360 kcal (tahmini)'},
+
+  // ===== ET / TAVUK / BALIK =====
+  {name:'Tavuk göğsü (ızgara/pişmiş)', kcal:165, portion:'1 porsiyon (150g) = 248 kcal'},
+  {name:'Tavuk göğsü (haşlanmış)', kcal:150, portion:'1 porsiyon (150g) = 225 kcal'},
+  {name:'Tavuk but (ızgara/pişmiş)', kcal:215, portion:'1 porsiyon (150g) = 323 kcal'},
+  {name:'Tavuk kanat (ızgara)', kcal:254, portion:'100g = 254 kcal'},
+  {name:'Tavuk şiş (ızgara)', kcal:190, portion:'1 porsiyon (150g) = 285 kcal (tahmini)'},
+  {name:'Tavuk sote (ev)', kcal:170, portion:'1 porsiyon (200g) = 340 kcal (tahmini)'},
+  {name:'Et sote (ev)', kcal:210, portion:'1 porsiyon (200g) = 420 kcal (tahmini)'},
+  {name:'Dana/kırmızı et (ızgara)', kcal:250, portion:'1 porsiyon (150g) = 375 kcal (tahmini)'},
+  {name:'Dana kıyma (pişmiş)', kcal:260, portion:'100g = 260 kcal (tahmini)'},
+  {name:'Köfte (ızgara, dana, ev)', kcal:235, portion:'1 adet (40g) = 94 kcal (tahmini)'},
+  {name:'Izgara köfte porsiyon', kcal:240, portion:'1 porsiyon (180g) = 432 kcal (tahmini)'},
+  {name:'Kuzu şiş', kcal:260, portion:'1 porsiyon (150g) = 390 kcal (tahmini)'},
+  {name:'Adana kebap (tahmini)', kcal:270, portion:'1 porsiyon (180g) = 486 kcal (tahmini)'},
+  {name:'Urfa kebap (tahmini)', kcal:260, portion:'1 porsiyon (180g) = 468 kcal (tahmini)'},
+  {name:'Balık (ızgara, beyaz)', kcal:150, portion:'1 porsiyon (150g) = 225 kcal'},
+  {name:'Hamsi (tava)', kcal:260, portion:'1 porsiyon (150g) = 390 kcal (tahmini)'},
+  {name:'Somon (pişmiş)', kcal:208, portion:'1 porsiyon (150g) = 312 kcal'},
+  {name:'Ton balığı (suda, süzülmüş)', kcal:116, portion:'1 kutu (80g) = 93 kcal'},
+  {name:'Ton balığı (yağda, süzülmüş)', kcal:198, portion:'1 kutu (80g) = 158 kcal'},
+
+  // ===== DONAS / DÖNER / FAST FOOD (TAHMİNİ - RESMİ KALORİ YAYINLANMAMIŞ) =====
+  {name:'Donas Et Döner Dürüm (75g et, tahmini)', kcal:255, portion:'1 dürüm (~260g) = ~663 kcal (tahmini; resmi kalori açıklanmamış)'},
+  {name:'Donas Et Döner Dürüm (90g et, tahmini)', kcal:255, portion:'1 dürüm (~280g) = ~714 kcal (tahmini)'},
+  {name:'Donas Davul Et Dürüm (125g et, tahmini)', kcal:255, portion:'1 dürüm (~340g) = ~867 kcal (tahmini; resmi kalori açıklanmamış)'},
+  {name:'Donas Davul Et Dürüm (160g et, tahmini)', kcal:255, portion:'1 dürüm (~380g) = ~969 kcal (tahmini)'},
+  {name:'Donas Zurna Et Döner Dürüm (100-120g et, tahmini)', kcal:255, portion:'1 dürüm (~320g) = ~816 kcal (tahmini)'},
+  {name:'Donas Special Et Döner Dürüm (tahmini)', kcal:250, portion:'1 dürüm (~300g) = ~750 kcal (tahmini; sos/turşu içeriğine göre değişir)'},
+  {name:'Donas Bol Malzeme Et Döner Dürüm (tahmini)', kcal:255, portion:'1 dürüm (~320g) = ~816 kcal (tahmini)'},
+  {name:'Donas Tavuk Döner Dürüm (90g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~280g) = ~658 kcal (tahmini; resmi kalori açıklanmamış)'},
+  {name:'Donas Davul Tavuk Dürüm (140g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~340g) = ~799 kcal (tahmini)'},
+  {name:'Donas Davul Tavuk Dürüm (160g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~370g) = ~870 kcal (tahmini)'},
+  {name:'Donas Special Tavuk Döner Dürüm (tahmini)', kcal:235, portion:'1 dürüm (~320g) = ~752 kcal (tahmini)'},
+  {name:'Donas Tavuk Zurna Dürüm Döner (110g, tahmini)', kcal:235, portion:'1 dürüm (~320g) = ~752 kcal (tahmini)'},
+  {name:'Donas Tavuk Döner Porsiyon (tahmini)', kcal:230, portion:'1 porsiyon (~380g) = ~874 kcal (tahmini)'},
+  {name:'Donas Et Döner Porsiyon (tahmini)', kcal:250, portion:'1 porsiyon (~380g) = ~950 kcal (tahmini)'},
+  {name:'Tavuk döner dürüm (genel, tahmini)', kcal:235, portion:'1 dürüm (~300g) = ~705 kcal (sos/patates/yağ ile değişir)'},
+  {name:'Et döner dürüm (genel, tahmini)', kcal:255, portion:'1 dürüm (~300g) = ~765 kcal (sos/patates/yağ ile değişir)'},
+  {name:'Tavuk döner porsiyon (pilavlı, tahmini)', kcal:230, portion:'1 porsiyon (~400g) = ~920 kcal (tahmini)'},
+  {name:'Et döner porsiyon (pilavlı, tahmini)', kcal:250, portion:'1 porsiyon (~400g) = ~1000 kcal (tahmini)'},
+  {name:'Tavuk döner ekmek arası (tahmini)', kcal:230, portion:'1 adet (~250g) = ~575 kcal (tahmini)'},
+  {name:'Et döner ekmek arası (tahmini)', kcal:255, portion:'1 adet (~250g) = ~640 kcal (tahmini)'},
+  {name:'Dürüm döner (büyük, soslu, tahmini)', kcal:245, portion:'1 büyük dürüm (~400g) = ~980 kcal (tahmini)'},
+  {name:'Hamburger (klasik, fast food)', kcal:260, portion:'1 adet (~170g) = ~442 kcal (markaya göre değişir)'},
+  {name:'Cheeseburger (fast food)', kcal:295, portion:'1 adet (~170g) = ~500 kcal (markaya göre değişir)'},
+  {name:'Double burger (fast food)', kcal:300, portion:'1 adet (~250g) = ~750 kcal (tahmini)'},
+  {name:'Tavuk burger (fast food)', kcal:265, portion:'1 adet (~190g) = ~504 kcal (tahmini)'},
+  {name:'Pizza (karışık, ortalama)', kcal:260, portion:'1 dilim (120g) = 312 kcal (tahmini)'},
+  {name:'Pizza (margarita, ortalama)', kcal:240, portion:'1 dilim (120g) = 288 kcal (tahmini)'},
+  {name:'Lahmacun (restoran, tahmini)', kcal:235, portion:'1 adet (~140g) = ~330 kcal'},
+  {name:'Patates kızartması (fast food)', kcal:312, portion:'1 orta porsiyon (150g) = 468 kcal'},
+  {name:'Patates kızartması (küçük porsiyon)', kcal:312, portion:'1 küçük porsiyon (90g) = 281 kcal'},
+  {name:'Nugget (tavuk)', kcal:296, portion:'6 adet (~100g) = 296 kcal (markaya göre değişir)'},
+  {name:'Soğan halkası (fast food)', kcal:332, portion:'1 porsiyon (100g) = 332 kcal'},
+  {name:'Tost (kaşarlı)', kcal:300, portion:'1 adet (~160g) = 480 kcal (tahmini)'},
+  {name:'Tost (sucuklu kaşarlı)', kcal:360, portion:'1 adet (~180g) = 648 kcal (tahmini)'},
+  {name:'Tost (karışık)', kcal:340, portion:'1 adet (~180g) = 612 kcal (tahmini)'},
+  {name:'Sandviç (peynirli, hazır)', kcal:290, portion:'1 adet (~150g) = 435 kcal (tahmini)'},
+  {name:'Kumru (tahmini)', kcal:290, portion:'1 adet (~300g) = ~870 kcal (tahmini)'},
+  {name:'Tantuni (tavuk, tahmini)', kcal:240, portion:'1 dürüm (~250g) = ~600 kcal (tahmini)'},
+  {name:'Tantuni (et, tahmini)', kcal:260, portion:'1 dürüm (~250g) = ~650 kcal (tahmini)'},
+
+  // ===== SALATA / SEBZE / YAN ÜRÜN =====
+  {name:'Yeşil salata (sadesiz)', kcal:20, portion:'1 kase (150g) = 30 kcal'},
+  {name:'Çoban salata (zeytinyağsız)', kcal:35, portion:'1 porsiyon (200g) = 70 kcal'},
+  {name:'Çoban salata (zeytinyağlı)', kcal:70, portion:'1 porsiyon (200g) = 140 kcal (tahmini)'},
+  {name:'Mevsim salata (zeytinyağlı)', kcal:75, portion:'1 porsiyon (200g) = 150 kcal (tahmini)'},
+  {name:'Sezar salata (tavuklu, soslu)', kcal:180, portion:'1 porsiyon (250g) = 450 kcal (tahmini)'},
+  {name:'Cacık', kcal:60, portion:'1 kase (150g) = 90 kcal'},
+  {name:'Haydari', kcal:170, portion:'2 yemek kaşığı (60g) = 102 kcal (tahmini)'},
+  {name:'Hummus', kcal:166, portion:'2 yemek kaşığı (60g) = 100 kcal'},
+  {name:'Domates', kcal:18, portion:'1 orta (100g) = 18 kcal'},
+  {name:'Salatalık', kcal:15, portion:'1 orta (100g) = 15 kcal'},
+  {name:'Marul', kcal:15, portion:'100g = 15 kcal'},
+  {name:'Brokoli (haşlanmış)', kcal:35, portion:'1 porsiyon (150g) = 53 kcal'},
+  {name:'Patates (haşlanmış)', kcal:87, portion:'1 orta (150g) = 131 kcal'},
+  {name:'Patates (fırın)', kcal:93, portion:'1 porsiyon (150g) = 140 kcal'},
+  {name:'Patates püresi (sütlü/tereyağlı)', kcal:110, portion:'1 porsiyon (150g) = 165 kcal (tahmini)'},
+  {name:'Pilav üstü kuru (basit tabak)', kcal:140, portion:'1 porsiyon (250g) = 350 kcal (tahmini)'},
+  {name:'Zeytinyağlı enginar', kcal:90, portion:'1 porsiyon (150g) = 135 kcal (tahmini)'},
+
+  // ===== MEYVE =====
+  {name:'Elma', kcal:52, portion:'1 orta (150g) = 78 kcal'},
+  {name:'Armut', kcal:57, portion:'1 orta (150g) = 86 kcal'},
+  {name:'Muz', kcal:89, portion:'1 orta (120g) = 107 kcal'},
+  {name:'Portakal', kcal:47, portion:'1 orta (150g) = 71 kcal'},
+  {name:'Mandalina', kcal:53, portion:'1 orta (80g) = 42 kcal'},
+  {name:'Çilek', kcal:32, portion:'1 kase (150g) = 48 kcal'},
+  {name:'Kivi', kcal:61, portion:'1 adet (100g) = 61 kcal'},
+  {name:'Üzüm', kcal:69, portion:'1 kase (150g) = 104 kcal'},
+  {name:'Karpuz', kcal:30, portion:'1 dilim (250g) = 75 kcal'},
+  {name:'Kavun', kcal:34, portion:'1 dilim (200g) = 68 kcal'},
+  {name:'Şeftali', kcal:39, portion:'1 orta (150g) = 59 kcal'},
+  {name:'Ananas (taze)', kcal:50, portion:'1 dilim (100g) = 50 kcal'},
+  {name:'Avokado', kcal:160, portion:'yarım adet (100g) = 160 kcal'},
+
+  // ===== KURUYEMİŞ / ATIŞTIRMALIK =====
+  {name:'Ceviz (iç)', kcal:654, portion:'1 avuç (30g) = 196 kcal'},
+  {name:'Badem', kcal:579, portion:'1 avuç (30g) = 174 kcal'},
+  {name:'Fındık', kcal:628, portion:'1 avuç (30g) = 188 kcal'},
+  {name:'Fıstık (yer fıstığı, tuzlu)', kcal:567, portion:'1 avuç (30g) = 170 kcal'},
+  {name:'Antep fıstığı', kcal:562, portion:'1 avuç (30g) = 169 kcal'},
+  {name:'Kaju', kcal:553, portion:'1 avuç (30g) = 166 kcal'},
+  {name:'Karışık kuruyemiş', kcal:600, portion:'1 avuç (30g) = 180 kcal (karışıma göre değişir)'},
+  {name:'Kabak çekirdeği (iç)', kcal:559, portion:'1 avuç (30g) = 168 kcal'},
+  {name:'Ay çekirdeği (iç)', kcal:584, portion:'1 avuç (30g) = 175 kcal'},
+  {name:'Kuru üzüm', kcal:299, portion:'1 avuç (30g) = 90 kcal'},
+  {name:'Kuru kayısı', kcal:241, portion:'4 adet (40g) = 96 kcal'},
+  {name:'Kuru incir', kcal:249, portion:'2 adet (40g) = 100 kcal'},
+  {name:'Hurma', kcal:282, portion:'1 adet (24g) = 68 kcal'},
+  {name:'Patates cipsi (klasik)', kcal:536, portion:'1 küçük paket (50g) = 268 kcal (markaya göre değişir)'},
+  {name:'Mısır cipsi (tortilla/cips)', kcal:500, portion:'1 paket (50g) = 250 kcal (markaya göre değişir)'},
+  {name:'Popcorn (patlamış, sade)', kcal:387, portion:'1 kase (30g) = 116 kcal'},
+  {name:'Popcorn (yağlı/sinema)', kcal:500, portion:'1 orta kova (100g) = 500 kcal (tahmini)'},
+
+  // ===== ETİ (PAKETLİ / ETİKET BAZLI) =====
+  {name:'Eti Browni Intense (50g)', kcal:455, portion:'1 paket (50g) = 228 kcal (etiket; bazı kaynaklar 232 kcal)'},
+  {name:'Eti Browni Intense Gold (48g)', kcal:461, portion:'1 paket (48g) = 221 kcal (Migros/etiket)'},
+  {name:'Eti Browni Gold Çikolatalı (45g)', kcal:433, portion:'1 paket (45g) = 195 kcal (etiket)'},
+  {name:'Eti Browni Gold Vişneli (45g)', kcal:431, portion:'1 paket (45g) = 194 kcal (etiket)'},
+  {name:'Eti Browni Klasik Çikolatalı', kcal:442, portion:'100g = 442 kcal (porsiyon gramajına göre hesapla)'},
+  {name:'Eti Browni Intense Mini (16g)', kcal:477, portion:'1 adet (16g) = 76 kcal (etiket/yaklaşık)'},
+  {name:'Eti Browni Intense Mini Çikolatalı (100g)', kcal:477, portion:'100g = 477 kcal (paket/adet gramajına göre hesapla)'},
+  {name:'Eti Browni Gold Mini', kcal:450, portion:'100g = ~450 kcal (çeşide göre değişir)'},
+  {name:'Eti Browni (genel, 100g)', kcal:450, portion:'100g = 450 kcal (çeşide göre değişir; etikete bak)'},
+  {name:'Eti Gong Mısır Çerezi (klasik)', kcal:460, portion:'100g = 460 kcal (paket gramajına göre çarp)'},
+  {name:'Eti Gong Acılı Mısır Çerezi', kcal:442, portion:'100g = 442 kcal (paket gramajına göre çarp)'},
+  {name:'Eti Gong Süt Mısır & Acılı (68g)', kcal:432, portion:'100g = 432 kcal; 1 paket (68g) = ~294 kcal (Migros)'},
+  {name:'Eti Gong Baharatlı Mısır Çerezi', kcal:450, portion:'100g = ~450 kcal (pakete göre değişir)'},
+  {name:'Eti Gong Peynirli & Acı Mısır Çerezi', kcal:450, portion:'100g = ~450 kcal (pakete göre değişir)'},
+  {name:'Eti Gong Peynirli Mısır Çerezi', kcal:455, portion:'100g = ~455 kcal (pakete göre değişir)'},
+  {name:'Eti Gong BBQ/Barbekü Mısır Çerezi', kcal:445, portion:'100g = ~445 kcal (pakete göre değişir)'},
+  {name:'Eti Gong Pops (baharatlı, 100g)', kcal:485, portion:'100g = 485 kcal (kaynağa göre değişir)'},
+  {name:'Eti Canga (kakaolu fındık kremalı)', kcal:530, portion:'1 adet (45g) = ~239 kcal (tahmini/etikete göre değişir)'},
+  {name:'Eti Cin (portakallı bisküvi)', kcal:480, portion:'100g = 480 kcal (tahmini; etikete göre değişir)'},
+  {name:'Eti Nero', kcal:450, portion:'100g = ~450 kcal (çeşide göre değişir)'},
+  {name:'Eti Tutku (bisküvi)', kcal:490, portion:'100g = ~490 kcal (çeşide göre değişir)'},
+  {name:'Eti Burçak (klasik)', kcal:450, portion:'4 adet (~28g) = ~126 kcal (tahmini)'},
+  {name:'Eti Form (kepekli bisküvi)', kcal:420, portion:'100g = ~420 kcal (çeşide göre değişir)'},
+
+  // ===== ÜLKER / DİĞER PAKETLİ =====
+  {name:'Ülker Çikolatalı Gofret (36g)', kcal:543, portion:'1 paket (36g) = 196 kcal (Migros etiket). Bazı etiketlerde 552 kcal/100g = 199 kcal'},
+  {name:'Ülker Çikolatalı Gofret (bitter)', kcal:530, portion:'100g = ~530 kcal (çeşide göre değişir)'},
+  {name:'Ülker Çokonat', kcal:540, portion:'1 paket (33g) = ~178 kcal (tahmini/etikete göre değişir)'},
+  {name:'Ülker Dido (karamel)', kcal:520, portion:'1 adet (35g) = ~182 kcal (tahmini)'},
+  {name:'Ülker Albeni', kcal:510, portion:'1 adet (40g) = ~204 kcal (tahmini)'},
+  {name:'Ülker Dankek (kakaolu, paketli kek)', kcal:430, portion:'100g = ~430 kcal (çeşide göre değişir)'},
+  {name:'Ülker Kat Kat Tat', kcal:530, portion:'1 paket (25-28g) = ~135-150 kcal (gramaja göre değişir)'},
+  {name:'Ülker Petibör Bisküvi', kcal:440, portion:'5 adet (~30g) = 132 kcal (tahmini)'},
+  {name:'Bisküvi (kremalı/sandviç, ortalama)', kcal:480, portion:'2 adet (~30g) = 144 kcal'},
+
+  // ===== TATLI / UNLU TATLI =====
+  {name:'Sütlaç (ev)', kcal:130, portion:'1 kase (150g) = 195 kcal (tahmini)'},
+  {name:'Sütlaç (fırın, ev)', kcal:150, portion:'1 kase (180g) = 270 kcal (tahmini)'},
+  {name:'Kazandibi (ev)', kcal:170, portion:'1 porsiyon (150g) = 255 kcal (tahmini)'},
+  {name:'Muhallebi (ev)', kcal:120, portion:'1 kase (150g) = 180 kcal (tahmini)'},
+  {name:'Profiterol', kcal:290, portion:'1 porsiyon (150g) = 435 kcal (tahmini)'},
+  {name:'Magnolia', kcal:280, portion:'1 kap (180g) = 504 kcal (tahmini)'},
+  {name:'Tiramisu', kcal:280, portion:'1 porsiyon (150g) = 420 kcal (tahmini)'},
+  {name:'Cheesecake (limonlu)', kcal:320, portion:'1 dilim (150g) = 480 kcal (tahmini)'},
+  {name:'Baklava (fıstıklı)', kcal:430, portion:'1 dilim (80g) = 344 kcal (tahmini)'},
+  {name:'Künefe', kcal:430, portion:'1 porsiyon (150g) = 645 kcal (tahmini)'},
+  {name:'Sütlü Nuriye', kcal:420, portion:'1 dilim (90g) = 378 kcal (tahmini)'},
+  {name:'Kadayıf (şerbetli)', kcal:390, portion:'1 porsiyon (120g) = 468 kcal (tahmini)'},
+  {name:'Revani', kcal:320, portion:'1 dilim (120g) = 384 kcal (tahmini)'},
+  {name:'Mois pasta / yaş pasta', kcal:330, portion:'1 dilim (120g) = 396 kcal (tahmini)'},
+  {name:'Brownie (ev yapımı)', kcal:450, portion:'1 dilim (80g) = 360 kcal (tahmini)'},
+  {name:'Kurabiye (ev yapımı)', kcal:480, portion:'1 adet (25g) = 120 kcal (tahmini)'},
+  {name:'Dondurma (sade/vanilya)', kcal:207, portion:'2 top (100g) = 207 kcal'},
+  {name:'Dondurma (çikolatalı)', kcal:216, portion:'2 top (100g) = 216 kcal'},
+  {name:'Çikolata (sütlü)', kcal:535, portion:'1 kare (10g) = 54 kcal'},
+  {name:'Çikolata (bitter, %70)', kcal:600, portion:'1 kare (10g) = 60 kcal'},
+
+  // ===== İÇECEKLER =====
+  {name:'Su', kcal:0, portion:'0 kcal'},
+  {name:'Çay (şekersiz)', kcal:1, portion:'1 bardak = 2 kcal'},
+  {name:'Çay (1 küp şekerli)', kcal:20, portion:'1 bardak = ~22 kcal (şekere göre değişir)'},
+  {name:'Türk kahvesi (şekersiz)', kcal:2, portion:'1 fincan = 4 kcal'},
+  {name:'Türk kahvesi (şekerli)', kcal:30, portion:'1 fincan = ~35 kcal (şekere göre değişir)'},
+  {name:'Filtre kahve (sade)', kcal:2, portion:'1 fincan (200ml) = 4 kcal'},
+  {name:'Latte (sütlü)', kcal:70, portion:'1 bardak (300ml) = 210 kcal (tahmini)'},
+  {name:'Cappuccino', kcal:55, portion:'1 bardak (250ml) = 138 kcal (tahmini)'},
+  {name:'Kola', kcal:42, portion:'1 kutu (330ml) = 139 kcal'},
+  {name:'Kola (zero/şekersiz)', kcal:0, portion:'1 kutu (330ml) = 0-1 kcal'},
+  {name:'Fanta/portakallı gazoz', kcal:45, portion:'1 kutu (330ml) = 149 kcal'},
+  {name:'Sprite/gazoz', kcal:39, portion:'1 kutu (330ml) = 129 kcal'},
+  {name:'Ice tea (şekerli)', kcal:27, portion:'1 kutu (330ml) = 89 kcal (markaya göre değişir)'},
+  {name:'Meyve suyu (paketli, karışık)', kcal:45, portion:'1 bardak (200ml) = 90 kcal (markaya göre değişir)'},
+  {name:'Portakal suyu (taze sıkma)', kcal:45, portion:'1 bardak (200ml) = 90 kcal'},
+  {name:'Limonata (şekerli)', kcal:45, portion:'1 bardak (200ml) = 90 kcal (tahmini)'},
+  {name:'Enerji içeceği', kcal:45, portion:'1 kutu (250ml) = 113 kcal (markaya göre değişir)'},
+  {name:'Soda (sade)', kcal:0, portion:'0 kcal'}
+];
 const ACTIVITY = {
   sedentary: {label:'Hareketsiz (masa başı, az hareket)', factor:1.2},
-  light:     {label:'Az aktif (haftada 1-3 gün hafif egzersiz)', factor:1.375},
-  moderate:  {label:'Orta aktif (haftada 3-5 gün egzersiz)', factor:1.55},
-  active:    {label:'Çok aktif (haftada 6-7 gün yoğun egzersiz)', factor:1.725},
-  very:      {label:'Ekstra aktif (ağır iş / çift antrenman)', factor:1.9}
+  light: {label:'Az aktif (haftada 1-3 gün hafif egzersiz)', factor:1.375},
+  moderate: {label:'Orta aktif (haftada 3-5 gün egzersiz)', factor:1.55},
+  active: {label:'Çok aktif (haftada 6-7 gün yoğun egzersiz)', factor:1.725},
+  very: {label:'Çok yoğun (ağır fiziksel iş / çift antrenman)', factor:1.9}
 };
 const GOALS = {
-  lose_fast:  {label:'Hızlı kilo vermek', delta:-500, hint:'Haftada yaklaşık 0.5 kg'},
-  lose:       {label:'Kilo vermek', delta:-300, hint:'Daha sürdürülebilir, haftada ~0.25-0.3 kg'},
-  maintain:   {label:'Kilonu korumak', delta:0, hint:'Mevcut kilonu dengelemek'},
-  gain:       {label:'Kilo almak', delta:300, hint:'Kontrollü kilo artışı'},
-  gain_fast:  {label:'Kas/kilo kazanmak (hızlı)', delta:500, hint:'Antrenmanla birlikte önerilir'}
+  lose_fast: {label:'Hızlı kilo ver', delta:-500, hint:'Daha hızlı ama zorlayıcı'},
+  lose: {label:'Kilo ver', delta:-300, hint:'Dengeli ve sürdürülebilir'},
+  maintain: {label:'Kilonu koru', delta:0, hint:'Mevcut kilonu koru'},
+  gain: {label:'Kilo al', delta:300, hint:'Kontrollü artış'},
+  gain_fast: {label:'Hızlı kilo al / kas', delta:500, hint:'Daha yüksek kalori'}
 };
-function calcBMR({sex, weight, height, age}){
-  const w = parseFloat(weight), h=parseFloat(height), a=parseFloat(age);
-  if(!w||!h||!a) return 0;
-  const base = 10*w + 6.25*h - 5*a;
-  return sex === 'female' ? base - 161 : base + 5;
-}
-function calcTarget(profile){
-  const bmr = calcBMR(profile);
-  if(!bmr) return {bmr:0,tdee:0,target:0};
-  const act = ACTIVITY[profile.activity] || ACTIVITY.sedentary;
-  const tdee = bmr * act.factor;
-  const goal = GOALS[profile.goal] || GOALS.maintain;
-  let target = tdee + goal.delta;
-  const floor = profile.sex === 'female' ? 1200 : 1500;
-  target = Math.max(floor, target);
-  return {bmr:Math.round(bmr), tdee:Math.round(tdee), target:Math.round(target)};
-}
-function goalLabel(key){ return (GOALS[key]&&GOALS[key].label) || key; }
-function activityLabel(key){ return (ACTIVITY[key]&&ACTIVITY[key].label) || key; }
-function sexLabel(s){ return s==='female' ? 'Kadın' : 'Erkek'; }
-function mealLabel(m){ return ({breakfast:'Kahvaltı',lunch:'Öğle',dinner:'Akşam',snack:'Atıştırmalık'}[m]||'Öğün'); }
-function mealIcon(m){ return ({breakfast:'☀️',lunch:'🍽️',dinner:'🌙',snack:'🍎'}[m]||'🍽️'); }
 
-/* ===========================
-   STATE
-   =========================== */
-let state = { authMode:'login', selectedDate: todayStr(), suggestIndex:-1, manualKcal:false, editingProfile:false };
-function getCtx(){ return getCurrentUser(); }
-function ensureUserShape(u){ if(!u.profile) u.profile=null; if(!Array.isArray(u.entries)) u.entries=[]; if(!u.createdAt) u.createdAt=new Date().toISOString(); return u; }
+function goalLabel(goal){ return (GOALS[goal] && GOALS[goal].label) || 'Hedef'; }
+function mealLabel(meal){ return ({breakfast:'Kahvaltı',lunch:'Öğle',dinner:'Akşam',snack:'Atıştırmalık'})[meal] || 'Öğün'; }
+function mealIcon(meal){ return ({breakfast:'🍳',lunch:'🍽️',dinner:'🌙',snack:'🍎'})[meal] || '🍽️'; }
+function sexLabel(sex){ return sex === 'male' ? 'Erkek' : sex === 'female' ? 'Kadın' : '-'; }
+function activityLabel(key){ return (ACTIVITY[key] && ACTIVITY[key].label) || '-'; }
+
+function calcTarget(p){
+  const sex = p.sex || 'male';
+  const age = Number(p.age)||0;
+  const height = Number(p.height)||0;
+  const weight = Number(p.weight)||0;
+  const activity = ACTIVITY[p.activity] ? p.activity : 'sedentary';
+  const goal = GOALS[p.goal] ? p.goal : 'maintain';
+  // Mifflin-St Jeor
+  let bmr = (10*weight) + (6.25*height) - (5*age) + (sex === 'male' ? 5 : -161);
+  bmr = Math.round(bmr);
+  const tdee = Math.round(bmr * ACTIVITY[activity].factor);
+  let target = tdee + GOALS[goal].delta;
+  // safety floor
+  const min = sex === 'male' ? 1500 : 1200;
+  if(target < min) target = min;
+  return { bmr, tdee, target: Math.round(target) };
+}
+
+function ensureUserShape(user){
+  if(!user) return { name:'', passHash:'', createdAt:new Date().toISOString(), profile:null, entries:[] };
+  if(!Array.isArray(user.entries)) user.entries = [];
+  if(!user.profile) user.profile = null;
+  if(!user.createdAt) user.createdAt = new Date().toISOString();
+  return user;
+}
+function getCtx(){
+  const sess = getSession();
+  if(!sess || !sess.username) return null;
+  const db = loadDB();
+  const user = db.users && db.users[sess.username];
+  if(!user) return null;
+  return { username: sess.username, db, user };
+}
+
 function dayEntries(user, dateStr){ return user.entries.filter(e=>e.date===dateStr).sort((a,b)=>(a.time||'').localeCompare(b.time||'') || (a.createdAt||'').localeCompare(b.createdAt||'')); }
 function dayTotal(user, dateStr){ return dayEntries(user,dateStr).reduce((s,e)=>s + (Number(e.kcal)||0), 0); }
 function initials(name, username){ const src=(name||username||'?').trim(); const parts=src.split(/\s+/).filter(Boolean); if(parts.length>=2) return (parts[0][0]+parts[1][0]).toUpperCase(); return src.slice(0,2).toUpperCase(); }
@@ -1217,94 +1488,47 @@ function renderApp(username, user){
       </div>
 
       <div class="main-stack" style="display:flex;flex-direction:column;gap:18px;">
-        <div class="card card-pad">
-          <p class="card-title">Yemek ekle <span class="subtle">Elle veya yapay zeka ile</span></p>
-          <div class="mode-tabs">
-            <button type="button" class="mode-tab active" id="modeManual">Elle ekle</button>
-            <button type="button" class="mode-tab" id="modeAI">Yapay zeka ile hesapla</button>
-          </div>
-
-          <div id="manualPane">
-            <form id="addForm" novalidate>
-              <div class="add-grid">
-                <div class="field food-suggest">
-                  <label for="foodName">Yemek adı</label>
-                  <input id="foodName" type="text" placeholder="Örn. Tavuk göğsü, pilav..." autocomplete="off">
-                  <div class="suggest-list" id="suggestList"></div>
-                </div>
-                <div class="field">
-                  <label for="foodGrams">Miktar (gram)</label>
-                  <input id="foodGrams" type="number" min="1" max="5000" step="1" placeholder="örn. 150">
-                </div>
-                <div class="field">
-                  <label for="foodMeal">Öğün</label>
-                  <select id="foodMeal">
-                    <option value="breakfast">Kahvaltı</option>
-                    <option value="lunch">Öğle</option>
-                    <option value="dinner">Akşam</option>
-                    <option value="snack">Atıştırmalık</option>
-                  </select>
-                </div>
-                <div class="field" style="min-width:120px;">
-                  <label>&nbsp;</label>
-                  <button class="btn btn-primary" type="submit" style="width:100%;">Ekle</button>
-                </div>
+                <div class="card card-pad">
+          <p class="card-title">Yemek ekle <span class="subtle">Listeden seç veya manuel gir</span></p>
+          <form id="addForm" novalidate>
+            <div class="add-grid">
+              <div class="field food-suggest">
+                <label for="foodName">Yemek adı</label>
+                <input id="foodName" type="text" placeholder="Örn. Tavuk göğsü, pilav, Donas dürüm..." autocomplete="off">
+                <div class="suggest-list" id="suggestList"></div>
               </div>
-              <div id="manualKcalWrap" class="field hidden" style="margin-top:10px;max-width:220px;">
-                <label for="foodKcalManual">Kalori (kcal) — manuel</label>
-                <input id="foodKcalManual" type="number" min="0" max="10000" step="1" placeholder="örn. 350">
+              <div class="field">
+                <label for="foodGrams">Miktar (gram)</label>
+                <input id="foodGrams" type="number" min="1" max="5000" step="1" placeholder="örn. 150">
               </div>
-              <div class="calc-preview" id="calcPreview">
-                <span id="calcPreviewText">Bir yemek seç veya yaz, gramaj gir.</span>
-                <b id="calcPreviewVal"></b>
-              </div>
-              <button type="button" class="manual-toggle" id="toggleManual">Kaloriyi manuel girmek istiyorum</button>
-            </form>
-          </div>
-
-          <div id="aiPane" class="hidden">
-            <div class="ai-box">
-              <div class="field" style="margin:0 0 10px 0;">
-                <label for="aiMeal">Öğün</label>
-                <select id="aiMeal" style="max-width:260px;">
+              <div class="field">
+                <label for="foodMeal">Öğün</label>
+                <select id="foodMeal">
                   <option value="breakfast">Kahvaltı</option>
-                  <option value="lunch" selected>Öğle</option>
+                  <option value="lunch">Öğle</option>
                   <option value="dinner">Akşam</option>
                   <option value="snack">Atıştırmalık</option>
                 </select>
               </div>
-              <div class="field" style="margin:0;">
-                <label for="aiInput">Yediğini detaylı anlat</label>
-                <textarea id="aiInput" placeholder="Örn: Öğle yemeğinde 1 porsiyon (yaklaşık 200g) tavuklu pilav yedim, yanına 1 kase yoğurt (200g) ve 1 dilim beyaz ekmek (30g) aldım. Üzerine 1 tatlı kaşığı tereyağı vardı. İçimden 1 bardak ayran içtim."></textarea>
-                <div class="hint">Miktar, porsiyon, gram, adet, pişirme şekli ve yanındakileri yazdıkça tahmin daha isabetli olur. Emin olmadığın yerleri de belirt.</div>
-              </div>
-              <div class="ai-actions">
-                <div class="left">
-                  <button type="button" class="btn btn-primary" id="aiCalcBtn">Hesapla</button>
-                  <button type="button" class="small-link" id="aiOpenSettings">Ayarlar</button>
-                </div>
-                <span class="muted" style="font-size:.78rem;">Dürüst tahmin: belirsizlik varsa aralık gösterir.</span>
-              </div>
-              <div id="aiStatus" class="ai-status"></div>
-              <div id="aiKeyHint" class="ai-warn hidden" style="margin-top:10px;">Yapay zeka özelliğini kullanmak için önce <button type="button" class="small-link" id="aiOpenSettings2">Ayarlar</button> bölümünden API anahtarını gir.</div>
-
-              <div id="aiResult" class="ai-result">
-                <h4>Tahmini sonuç</h4>
-                <div class="ai-kcal"><span id="aiTotalKcal">0</span> <span>kcal</span></div>
-                <div class="ai-range" id="aiRange"></div>
-                <div class="ai-breakdown" id="aiBreakdown"></div>
-                <div class="ai-note" id="aiNote"></div>
-                <div class="ai-warn">Not: Bu bir tahmindir. Porsiyon, marka, yağ miktarı ve pişirme yöntemine göre gerçek değer değişebilir. Yapay zeka kesin bilgi uydurmak yerine belirsizliği göstermelidir.</div>
-                <div class="ai-result-actions">
-                  <button type="button" class="btn btn-primary" id="aiApplyBtn">Günlüğe ekle</button>
-                  <button type="button" class="btn btn-ghost" id="aiCopyBtn">Sonucu kopyala</button>
-                </div>
+              <div class="field" style="min-width:120px;">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" type="submit" style="width:100%;">Ekle</button>
               </div>
             </div>
-          </div>
+            <div id="manualKcalWrap" class="field hidden" style="margin-top:10px;max-width:240px;">
+              <label for="foodKcalManual">Kalori (kcal) — manuel</label>
+              <input id="foodKcalManual" type="number" min="0" max="10000" step="1" placeholder="örn. 350">
+            </div>
+            <div class="calc-preview" id="calcPreview">
+              <span id="calcPreviewText">Bir yemek seç veya yaz, gramaj gir.</span>
+              <b id="calcPreviewVal"></b>
+            </div>
+            <button type="button" class="manual-toggle" id="toggleManual">Kaloriyi manuel girmek istiyorum</button>
+            <p class="muted" style="font-size:.78rem;margin:10px 2px 0;line-height:1.6;">Listeden seçersen kalori gramaj üzerinden hesaplanır. Listede yoksa ismi yazıp kaloriyi manuel girebilirsin. Paketli ürünlerde paket gramajını, döner gibi ürünlerde porsiyonunu not olarak düşünebilirsin.</p>
+          </form>
         </div>
 
-        <div class="card card-pad">
+<div class="card card-pad">
           <div class="log-header">
             <h3>Günlüğüm</h3>
             <div class="date-nav">
@@ -1356,7 +1580,7 @@ function renderApp(username, user){
       </div>
     </div>
 
-    <div class="footer-note">Kıvam · Verilerin bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir.</div>
+          <div class="footer-note">Kıvam · Verilerin bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir; marka, porsiyon ve yağ/sos miktarına göre değişebilir. <b>Donas</b> gibi bazı zincir ürünlerde resmi kalori tablosu herkese açık yayınlanmadığı için değerler menü gramajı ve benzer döner besin verileriyle <b>tahmini</b> hesaplanmıştır. Paketli ürünlerde (Eti/Ülker vb.) mümkün olduğunca paket/etiket bilgisi baz alınmıştır. Tıbbi tavsiye yerine geçmez.</div>
   </div>
 
   <div class="modal-overlay" id="settingsModal">
@@ -1364,31 +1588,53 @@ function renderApp(username, user){
       <div class="modal-head">
         <div>
           <h3>Ayarlar</h3>
-          <p>Bu ayarlar sadece bu hesaba aittir.</p>
+          <p>Bu cihazdaki uygulama ayarları.</p>
         </div>
         <button class="icon-btn" id="closeSettingsModal" type="button" aria-label="Kapat">✕</button>
       </div>
       <div class="modal-body">
-        <div class="section-label" style="margin-top:0;padding-top:0;border-top:0;">Yapay zeka</div>
-        <p class="muted" style="font-size:.88rem;margin:0 0 14px 0;line-height:1.7;">Yapay zeka ile kalori hesaplama özelliği için OpenAI API anahtarını buraya gir. Anahtar bu cihazda ve sadece bu hesaba özel saklanır.</p>
-        <div class="settings-row">
+        <div class="section-label" style="margin-top:0;padding-top:0;border-top:0;">Görünüm</div>
+        <p class="muted" style="font-size:.88rem;margin:0 0 14px 0;line-height:1.7;">Tema seçimini bu cihazda hatırlarız.</p>
+        <div class="theme-grid" id="themeGrid">
+          <button type="button" class="theme-card" data-theme="mint">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#F6F7F3,#DCEFE2);"></div>
+            <div class="theme-name">Nane</div>
+            <div class="theme-desc">Varsayılan ferah tema</div>
+          </button>
+          <button type="button" class="theme-card" data-theme="sunset">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#FFF7F1,#F7E1D3);"></div>
+            <div class="theme-name">Gün Batımı</div>
+            <div class="theme-desc">Sıcak ve yumuşak</div>
+          </button>
+          <button type="button" class="theme-card" data-theme="ocean">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#F4F8FB,#DCEAF5);"></div>
+            <div class="theme-name">Okyanus</div>
+            <div class="theme-desc">Sakin mavi tonlar</div>
+          </button>
+          <button type="button" class="theme-card" data-theme="dark">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#1E2522,#2E3A35);"></div>
+            <div class="theme-name">Koyu</div>
+            <div class="theme-desc">Gece kullanımı için</div>
+          </button>
+        </div>
+
+        <div class="section-label">Hızlı ayarlar</div>
+        <div class="settings-row" style="align-items:end;">
           <div class="field" style="margin:0;">
-            <label for="aiApiKey">OpenAI API anahtarı</label>
-            <input id="aiApiKey" type="password" placeholder="sk-..." autocomplete="off">
-            <div class="hint">API anahtarını OpenAI hesabından alabilirsin.</div>
+            <label>Hesap</label>
+            <div class="muted" style="font-size:.88rem;padding:12px 0;">Bu hesaba özel veriler bu cihazın tarayıcısında saklanır.</div>
           </div>
           <div class="field" style="margin:0;">
-            <label for="aiModel">Model</label>
-            <input id="aiModel" type="text" placeholder="gpt-4.1-mini" value="gpt-4.1-mini">
-            <div class="hint">Erişimin olan bir OpenAI modeli.</div>
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="exportDataBtn">Verilerimi dışa aktar (JSON)</button>
           </div>
         </div>
-        <div id="aiSettingsMsg" class="ai-status" style="margin-top:10px;"></div>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost btn-sm" id="aiSaveKey">Anahtarı kaydet</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="aiClearKey">Anahtarı sil</button>
+        <div class="section-label">Veri</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-ghost btn-sm" id="clearAllBtn">Bu cihazdaki tüm verileri sil</button>
+          <span class="muted" style="font-size:.8rem;">Geri alınamaz.</span>
         </div>
-        <div class="ai-warn" style="margin-top:14px;">Anahtarını GitHub’a veya başkalarıyla paylaşma. Bu alan tarayıcıda localStorage içinde saklar.</div>
+        <div id="settingsMsg" class="ai-status" style="margin-top:10px;"></div>
       </div>
       <div class="modal-foot">
         <button class="btn btn-primary" id="closeSettingsModal2" type="button">Tamam</button>
@@ -1551,7 +1797,7 @@ function bindAppEvents(username, user){
 
   // add form
   setupAddForm(username, user);
-  setupAIPanel(username, user);
+  setupSettings();
 }
 
 function openProfileModal(){
@@ -1605,7 +1851,7 @@ function shiftDate(iso, delta){
 /* ===========================
    ADD FOOD / SUGGESTIONS
    =========================== */
-let selectedFood = null; // {name,kcal,portion} from DB or null
+/* selectedFood state is declared at top */
 
 function setupAddForm(username, user){
   selectedFood = null;
@@ -1792,352 +2038,83 @@ function setupAddForm(username, user){
 }
 
 /* ===========================
-   AI ESTIMATOR
+   SETTINGS / THEME
    =========================== */
-const AI_SETTINGS_KEY_BASE = 'kivam_ai_settings_';
-function aiSettingsKey(username){ return AI_SETTINGS_KEY_BASE + (username || 'anon'); }
-function loadAISettings(username){
-  try{
-    const s = JSON.parse(localStorage.getItem(aiSettingsKey(username)) || '{}');
-    return { apiKey: s.apiKey || '', model: s.model || 'gpt-4.1-mini' };
-  }catch(e){ return {apiKey:'', model:'gpt-4.1-mini'}; }
+const THEME_KEY = 'kivam_theme';
+function loadTheme(){
+  try{ return localStorage.getItem(THEME_KEY) || 'mint'; }catch(e){ return 'mint'; }
 }
-function saveAISettings(username, s){ localStorage.setItem(aiSettingsKey(username), JSON.stringify(s)); }
-
-let lastAIResult = null;
-
-function setupAIPanel(username, user){
+function applyTheme(theme){
+  const t = ['mint','sunset','ocean','dark'].includes(theme) ? theme : 'mint';
+  document.body.classList.remove('theme-sunset','theme-ocean','theme-dark');
+  if(t !== 'mint') document.body.classList.add('theme-' + t);
+  try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  // update active cards if present
+  document.querySelectorAll('[data-theme]').forEach(el=>{
+    el.classList.toggle('active', el.getAttribute('data-theme') === t);
+  });
+  return t;
+}
+function setupSettings(){
   const $ = (id)=>document.getElementById(id);
-  const modeManual = $('modeManual');
-  const modeAI = $('modeAI');
-  const manualPane = $('manualPane');
-  const aiPane = $('aiPane');
-  if(!modeManual || !modeAI || !manualPane || !aiPane) return;
+  const modal = $('settingsModal');
+  const btn = $('btnSettings');
+  const close1 = $('closeSettingsModal');
+  const close2 = $('closeSettingsModal2');
+  const msg = $('settingsMsg');
+  const open = ()=>{ if(modal) modal.classList.add('show'); syncThemeCards(); };
+  const close = ()=>{ if(modal) modal.classList.remove('show'); };
+  if(btn) btn.onclick = open;
+  if(close1) close1.onclick = close;
+  if(close2) close2.onclick = close;
+  if(modal) modal.addEventListener('click', (e)=>{ if(e.target.id === 'settingsModal') close(); });
 
-  function setMode(mode){
-    const isAI = mode === 'ai';
-    modeManual.classList.toggle('active', !isAI);
-    modeAI.classList.toggle('active', isAI);
-    manualPane.classList.toggle('hidden', isAI);
-    aiPane.classList.toggle('hidden', !isAI);
-  }
-  modeManual.onclick = ()=>setMode('manual');
-  modeAI.onclick = ()=>setMode('ai');
+  document.querySelectorAll('[data-theme]').forEach(el=>{
+    el.onclick = ()=>{
+      const t = el.getAttribute('data-theme');
+      applyTheme(t);
+      if(msg){ msg.textContent = 'Tema kaydedildi.'; msg.classList.remove('err'); }
+    };
+  });
 
-  // preselect AI meal based on time
-  const mealSel = $('aiMeal');
-  const h = new Date().getHours();
-  if(h < 11) mealSel.value = 'breakfast';
-  else if(h < 16) mealSel.value = 'lunch';
-  else if(h < 22) mealSel.value = 'dinner';
-  else mealSel.value = 'snack';
-
-  // settings modal wiring
-  const settingsModal = $('settingsModal');
-  const btnSettings = $('btnSettings');
-  const closeSettingsModal = $('closeSettingsModal');
-  const closeSettingsModal2 = $('closeSettingsModal2');
-  const openSettings = ()=>{
-    const s = loadAISettings(username);
-    const k = $('aiApiKey'); const m = $('aiModel');
-    if(k) k.value = s.apiKey || '';
-    if(m) m.value = s.model || 'gpt-4.1-mini';
-    const msg = $('aiSettingsMsg'); if(msg){ msg.textContent=''; msg.classList.remove('err'); }
-    if(settingsModal) settingsModal.classList.add('show');
-  };
-  const closeSettings = ()=>{ if(settingsModal) settingsModal.classList.remove('show'); updateAIKeyHint(username); };
-  if(btnSettings) btnSettings.onclick = openSettings;
-  if(closeSettingsModal) closeSettingsModal.onclick = closeSettings;
-  if(closeSettingsModal2) closeSettingsModal2.onclick = closeSettings;
-  if(settingsModal) settingsModal.addEventListener('click', (e)=>{ if(e.target.id==='settingsModal') closeSettings(); });
-  const aiOpenSettings = $('aiOpenSettings');
-  const aiOpenSettings2 = $('aiOpenSettings2');
-  if(aiOpenSettings) aiOpenSettings.onclick = openSettings;
-  if(aiOpenSettings2) aiOpenSettings2.onclick = openSettings;
-
-  // settings actions
-  const aiSaveKey = $('aiSaveKey');
-  const aiClearKey = $('aiClearKey');
-  if(aiSaveKey) aiSaveKey.onclick = ()=>{
-    const s = { apiKey: ($('aiApiKey') ? $('aiApiKey').value.trim() : ''), model: (($('aiModel') && $('aiModel').value.trim()) || 'gpt-4.1-mini') };
-    saveAISettings(username, s);
-    const msg = $('aiSettingsMsg');
-    if(msg){ msg.textContent = 'Ayarlar kaydedildi. Bu hesap için geçerli.'; msg.classList.remove('err'); }
-    updateAIKeyHint(username);
-  };
-  if(aiClearKey) aiClearKey.onclick = ()=>{
-    const model = ($('aiModel') && $('aiModel').value.trim()) || 'gpt-4.1-mini';
-    saveAISettings(username, {apiKey:'', model});
-    if($('aiApiKey')) $('aiApiKey').value = '';
-    const msg = $('aiSettingsMsg');
-    if(msg){ msg.textContent = 'API anahtarı bu hesaptan silindi.'; msg.classList.remove('err'); }
-    updateAIKeyHint(username);
-  };
-
-  updateAIKeyHint(username);
-
-  const calcBtn = $('aiCalcBtn');
-  const applyBtn = $('aiApplyBtn');
-  const copyBtn = $('aiCopyBtn');
-  if(calcBtn) calcBtn.onclick = ()=> runAICalc(username);
-  if(applyBtn) applyBtn.onclick = ()=> applyAIResult();
-  if(copyBtn) copyBtn.onclick = ()=> copyAIResult();
-}
-
-function updateAIKeyHint(username){
-  const hint = document.getElementById('aiKeyHint');
-  if(!hint) return;
-  const s = loadAISettings(username);
-  hint.classList.toggle('hidden', !!s.apiKey);
-}
-function setAIStatus(msg, isErr){
-  const el = document.getElementById('aiStatus');
-  if(!el) return;
-  el.textContent = msg || '';
-  el.classList.toggle('err', !!isErr);
-}
-
-function getAISettingsForUser(username){
-  // Prefer saved per-user settings; if modal is open, read current values too.
-  const keyEl = document.getElementById('aiApiKey');
-  const modelEl = document.getElementById('aiModel');
-  const saved = loadAISettings(username);
-  const modalOpen = !!(document.getElementById('settingsModal') && document.getElementById('settingsModal').classList.contains('show'));
-  const apiKey = (modalOpen && keyEl ? keyEl.value.trim() : '') || saved.apiKey || '';
-  const model = ((modalOpen && modelEl ? modelEl.value.trim() : '') || saved.model || 'gpt-4.1-mini').trim() || 'gpt-4.1-mini';
-  return {apiKey, model};
-}
-
-async function runAICalc(username){
-  const desc = (document.getElementById('aiInput').value || '').trim();
-  const btn = document.getElementById('aiCalcBtn');
-  const resultEl = document.getElementById('aiResult');
-  resultEl.classList.remove('show');
-  lastAIResult = null;
-
-  if(!desc){
-    setAIStatus('Lütfen yediğini detaylıca yaz.', true);
-    return;
-  }
-  const {apiKey, model} = getAISettingsForUser(username);
-  if(!apiKey){
-    setAIStatus('API anahtarı gerekli. Ayarlar bölümünden bu hesap için API anahtarını gir.', true);
-    const sm = document.getElementById('settingsModal');
-    if(sm) sm.classList.add('show');
-    updateAIKeyHint(username);
-    return;
-  }
-
-  // persist model choice for convenience
-  const saved = loadAISettings(username);
-  saveAISettings(username, {apiKey: saved.apiKey || apiKey, model});
-
-  btn.disabled = true;
-  btn.textContent = 'Hesaplanıyor...';
-  setAIStatus('Yapay zeka hesaplarken dürüst bir tahmin üretmeye çalışıyor...', false);
-
-  try{
-    const system = [
-      'Sen bir kalori tahmin asistanısın. Kullanıcının Türkçe yemek tarifini analiz et.',
-      'HER KOŞULDA DÜRÜST OL:',
-      '- Kesin olmayan gramaj/porsiyon için makul varsayımlar yap ve bunu açıkça belirt.',
-      '- Bilmediğin bir marka/ev yemeği/yağ miktarı varsa uydurma; belirsizliği söyle ve aralık ver.',
-      '- Tahminleri gerçekçi tut; abartma veya küçümseme.',
-      '- Pişirme yöntemi (kızartma, yağ ekleme, sos vb.) belirtilmediyse bunun kaloriye etkisini not et.',
-      '- Kullanıcı çok az bilgi verdiyse bunu dürüstçe söyle ve geniş bir aralık ver.',
-      '',
-      'SADECE geçerli JSON döndür (başka metin yok). Şema:',
-      '{',
-      '  "total_kcal": number,',
-      '  "min_kcal": number,',
-      '  "max_kcal": number,',
-      '  "confidence": "yüksek"|"orta"|"düşük",',
-      '  "summary": "kısa Türkçe özet",',
-      '  "items": [',
-      '    {"name":"...", "amount":"...", "kcal": number, "note":"kısa not/varsayım"}',
-      '  ],',
-      '  "assumptions": ["..."],',
-      '  "honesty_note": "kullanıcıya dürüst, net açıklama (Türkçe)"',
-      '}',
-      '',
-      'Kurallar:',
-      '- total_kcal mantıklı bir nokta tahmin olsun; min/max belirsizliği yansıtsın.',
-      '- items içindeki kcal toplamı yaklaşık total_kcal ile uyumlu olsun.',
-      '- Türkçe yaz.',
-      '- Güvenlik/sağlık teşhisi verme; sadece kalori tahmini yap.'
-    ].join('\n');
-
-    const userMsg = 'Yemek açıklaması:\n' + desc;
-
-    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + apiKey
-      },
-      body: JSON.stringify({
-        model: model,
-        temperature: 0.2,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: userMsg }
-        ]
-      })
-    });
-
-    if(!resp.ok){
-      let errText = 'API hatası (' + resp.status + ')';
-      try{
-        const err = await resp.json();
-        if(err && err.error && err.error.message) errText += ': ' + err.error.message;
-      }catch(e){
-        try{ errText += ': ' + (await resp.text()).slice(0,200); }catch(_){}
-      }
-      throw new Error(errText);
-    }
-
-    const data = await resp.json();
-    const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    if(!content) throw new Error('Modelden boş yanıt geldi.');
-
-    let parsed;
-    try{ parsed = JSON.parse(content); }
-    catch(e){ throw new Error('Model yanıtı JSON formatında okunamadı. Tekrar dene.'); }
-
-    const normalized = normalizeAIResult(parsed, desc);
-    lastAIResult = normalized;
-    renderAIResult(normalized);
-    setAIStatus('Tahmin hazır. Aşağıdan kontrol edip günlüğe ekleyebilirsin.', false);
-  } catch(err){
-    console.error(err);
-    setAIStatus((err && err.message) ? err.message : 'Hesaplama sırasında bir hata oluştu.', true);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Hesapla';
-  }
-}
-
-function normalizeAIResult(raw, desc){
-  const toNum = (v)=>{ const n = Number(v); return Number.isFinite(n) ? n : 0; };
-  const total = Math.max(0, Math.round(toNum(raw.total_kcal)));
-  let min = Math.max(0, Math.round(toNum(raw.min_kcal)));
-  let max = Math.max(0, Math.round(toNum(raw.max_kcal)));
-  if(!min) min = total ? Math.round(total*0.85) : 0;
-  if(!max) max = total ? Math.round(total*1.15) : 0;
-  if(min > max){ const t=min; min=max; max=t; }
-  const confRaw = String(raw.confidence || '').toLowerCase();
-  const confidence = confRaw.includes('yüks') || confRaw.includes('yuksek') ? 'yüksek'
-                   : confRaw.includes('düş') || confRaw.includes('dusuk') ? 'düşük'
-                   : 'orta';
-  const items = Array.isArray(raw.items) ? raw.items.slice(0,20).map(it=>({
-    name: String(it && it.name || 'Kalem').slice(0,80),
-    amount: String(it && it.amount || '').slice(0,60),
-    kcal: Math.max(0, Math.round(toNum(it && it.kcal))),
-    note: String(it && it.note || '').slice(0,160)
-  })) : [];
-  const assumptions = Array.isArray(raw.assumptions) ? raw.assumptions.slice(0,8).map(a=>String(a).slice(0,180)) : [];
-  const summary = String(raw.summary || desc).slice(0,160);
-  const honesty = String(raw.honesty_note || 'Bu bir tahmindir; porsiyon ve malzemelere göre değişebilir.').slice(0,500);
-  return { total_kcal: total, min_kcal: min, max_kcal: max, confidence, summary, items, assumptions, honesty_note: honesty, source_desc: desc };
-}
-
-function renderAIResult(r){
-  const resultEl = document.getElementById('aiResult');
-  document.getElementById('aiTotalKcal').textContent = formatKcal(r.total_kcal);
-  const range = document.getElementById('aiRange');
-  range.textContent = 'Tahmini aralık: ' + formatKcal(r.min_kcal) + ' - ' + formatKcal(r.max_kcal) + ' kcal · Güven: ' + r.confidence;
-
-  const breakdown = document.getElementById('aiBreakdown');
-  if(r.items && r.items.length){
-    breakdown.innerHTML = r.items.map(it => `
-      <div class="ai-item">
-        <div>
-          <div class="n">${escapeHtml(it.name || '')}</div>
-          <div class="d">${escapeHtml([it.amount, it.note].filter(Boolean).join(' · '))}</div>
-        </div>
-        <div class="k">${formatKcal(it.kcal)} kcal</div>
-      </div>
-    `).join('');
-  } else {
-    breakdown.innerHTML = '<div class="muted" style="font-size:.85rem;">Kalem dökümü verilmedi; toplam tahmin gösteriliyor.</div>';
-  }
-
-  const note = document.getElementById('aiNote');
-  const assumptions = (r.assumptions && r.assumptions.length)
-    ? '<div style="margin-top:8px;"><strong>Varsayımlar:</strong><ul style="margin:6px 0 0 18px;padding:0;">' + r.assumptions.map(a=>'<li>'+escapeHtml(a)+'</li>').join('') + '</ul></div>'
-    : '';
-  note.innerHTML = '<strong>Dürüst not:</strong> ' + escapeHtml(r.honesty_note || '') + assumptions;
-  resultEl.classList.add('show');
-}
-function applyAIResult(){
-  if(!lastAIResult){ setAIStatus('Önce bir hesaplama yap.', true); return; }
-  const ctx = getCtx(); if(!ctx) return render();
-  const meal = (document.getElementById('aiMeal').value || 'lunch');
-  const r = lastAIResult;
-  const name = r.summary || 'Yapay zeka tahmini öğün';
-  const entry = {
-    id: uid(),
-    date: state.selectedDate,
-    name: name,
-    grams: null,
-    kcal: Math.max(0, Math.round(Number(r.total_kcal)||0)),
-    kcalPer100: null,
-    meal: meal,
-    time: state.selectedDate === todayStr() ? nowTime() : '',
-    createdAt: new Date().toISOString(),
-    source: 'ai',
-    ai: {
-      min_kcal: r.min_kcal,
-      max_kcal: r.max_kcal,
-      confidence: r.confidence,
-      assumptions: r.assumptions,
-      honesty_note: r.honesty_note,
-      items: r.items,
-      original: r.source_desc
+  const exportBtn = $('exportDataBtn');
+  if(exportBtn) exportBtn.onclick = ()=>{
+    try{
+      const data = loadDB();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'kivam-veri.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      if(msg){ msg.textContent = 'Veriler JSON olarak indirildi.'; msg.classList.remove('err'); }
+    }catch(e){
+      if(msg){ msg.textContent = 'Dışa aktarma başarısız.'; msg.classList.add('err'); }
     }
   };
-  ctx.user.entries.push(entry);
-  persistUser(ctx.username, ctx.user);
-  lastAIResult = null;
-  render();
-  // after render, switch to AI tab and show confirmation
-  setTimeout(()=>{
-    const modeAI = document.getElementById('modeAI');
-    if(modeAI) modeAI.click();
-    setAIStatus('Kayıt günlüğe eklendi. Toplam: ' + formatKcal(entry.kcal) + ' kcal.', false);
-  }, 60);
+
+  const clearAllBtn = $('clearAllBtn');
+  if(clearAllBtn) clearAllBtn.onclick = ()=>{
+    if(!confirm('Bu cihazdaki tüm Kıvam hesapları ve kayıtları silinecek. Emin misin?')) return;
+    try{
+      localStorage.removeItem(APP_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      if(msg){ msg.textContent = 'Tüm veriler silindi.'; msg.classList.remove('err'); }
+      setTimeout(()=>{ close(); render(); }, 300);
+    }catch(e){
+      if(msg){ msg.textContent = 'Silme işlemi başarısız.'; msg.classList.add('err'); }
+    }
+  };
+}
+function syncThemeCards(){
+  const t = loadTheme();
+  document.querySelectorAll('[data-theme]').forEach(el=>{
+    el.classList.toggle('active', el.getAttribute('data-theme') === t);
+  });
 }
 
-async function copyAIResult(){
-  if(!lastAIResult) return;
-  const r = lastAIResult;
-  const lines = [];
-  lines.push('Kalori tahmini: ' + r.total_kcal + ' kcal (' + r.min_kcal + '-' + r.max_kcal + ')');
-  lines.push('Güven: ' + r.confidence);
-  lines.push('Özet: ' + r.summary);
-  if(r.items && r.items.length){
-    lines.push('Kalemler:');
-    r.items.forEach(it=> lines.push('- ' + it.name + (it.amount? ' ('+it.amount+')':'') + ': ' + it.kcal + ' kcal' + (it.note? ' — '+it.note:'')));
-  }
-  if(r.assumptions && r.assumptions.length){
-    lines.push('Varsayımlar:');
-    r.assumptions.forEach(a=> lines.push('- ' + a));
-  }
-  lines.push('Not: ' + r.honesty_note);
-  const text = lines.join('\n');
-  try{
-    await navigator.clipboard.writeText(text);
-    setAIStatus('Sonuç panoya kopyalandı.', false);
-  }catch(e){
-    // fallback
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); setAIStatus('Sonuç panoya kopyalandı.', false); }
-    catch(_){ setAIStatus('Kopyalanamadı.', true); }
-    document.body.removeChild(ta);
-  }
-}
+// apply saved theme early
+applyTheme(loadTheme());
 
 // Boot
 render();
