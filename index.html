@@ -1157,6 +1157,7 @@ function renderApp(username, user){
       </div>
       <div class="top-actions">
         <span class="chip">Bugün: <strong>${escapeHtml(fmtDate(todayStr()))}</strong></span>
+        <button class="btn btn-ghost btn-sm" id="btnSettings">Ayarlar</button>
         <button class="btn btn-ghost btn-sm" id="btnProfile">Profili düzenle</button>
         <button class="btn btn-ghost btn-sm" id="btnLogout">Çıkış</button>
       </div>
@@ -1280,30 +1281,12 @@ function renderApp(username, user){
               <div class="ai-actions">
                 <div class="left">
                   <button type="button" class="btn btn-primary" id="aiCalcBtn">Hesapla</button>
-                  <button type="button" class="small-link" id="aiSettingsBtn">API ayarları</button>
+                  <button type="button" class="small-link" id="aiOpenSettings">Ayarlar</button>
                 </div>
                 <span class="muted" style="font-size:.78rem;">Dürüst tahmin: belirsizlik varsa aralık gösterir.</span>
               </div>
               <div id="aiStatus" class="ai-status"></div>
-
-              <div id="aiSettings" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid #DCE7E0;">
-                <div class="settings-row">
-                  <div class="field" style="margin:0;">
-                    <label for="aiApiKey">OpenAI API anahtarı</label>
-                    <input id="aiApiKey" type="password" placeholder="sk-..." autocomplete="off">
-                    <div class="hint">Sadece bu tarayıcıda saklanır. İstersen boş bırakıp her seferinde de girebilirsin.</div>
-                  </div>
-                  <div class="field" style="margin:0;">
-                    <label for="aiModel">Model</label>
-                    <input id="aiModel" type="text" placeholder="gpt-4.1-mini" value="gpt-4.1-mini">
-                    <div class="hint">Erişimin olan bir OpenAI modeli yaz.</div>
-                  </div>
-                </div>
-                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-ghost btn-sm" id="aiSaveKey">Anahtarı kaydet</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="aiClearKey">Anahtarı sil</button>
-                </div>
-              </div>
+              <div id="aiKeyHint" class="ai-warn hidden" style="margin-top:10px;">Yapay zeka özelliğini kullanmak için önce <button type="button" class="small-link" id="aiOpenSettings2">Ayarlar</button> bölümünden API anahtarını gir.</div>
 
               <div id="aiResult" class="ai-result">
                 <h4>Tahmini sonuç</h4>
@@ -1374,6 +1357,43 @@ function renderApp(username, user){
     </div>
 
     <div class="footer-note">Kıvam · Verilerin bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir.</div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Ayarlar" style="max-width:760px;">
+      <div class="modal-head">
+        <div>
+          <h3>Ayarlar</h3>
+          <p>Bu ayarlar sadece bu hesaba aittir.</p>
+        </div>
+        <button class="icon-btn" id="closeSettingsModal" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-label" style="margin-top:0;padding-top:0;border-top:0;">Yapay zeka</div>
+        <p class="muted" style="font-size:.88rem;margin:0 0 14px 0;line-height:1.7;">Yapay zeka ile kalori hesaplama özelliği için OpenAI API anahtarını buraya gir. Anahtar bu cihazda ve sadece bu hesaba özel saklanır.</p>
+        <div class="settings-row">
+          <div class="field" style="margin:0;">
+            <label for="aiApiKey">OpenAI API anahtarı</label>
+            <input id="aiApiKey" type="password" placeholder="sk-..." autocomplete="off">
+            <div class="hint">API anahtarını OpenAI hesabından alabilirsin.</div>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="aiModel">Model</label>
+            <input id="aiModel" type="text" placeholder="gpt-4.1-mini" value="gpt-4.1-mini">
+            <div class="hint">Erişimin olan bir OpenAI modeli.</div>
+          </div>
+        </div>
+        <div id="aiSettingsMsg" class="ai-status" style="margin-top:10px;"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" id="aiSaveKey">Anahtarı kaydet</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="aiClearKey">Anahtarı sil</button>
+        </div>
+        <div class="ai-warn" style="margin-top:14px;">Anahtarını GitHub’a veya başkalarıyla paylaşma. Bu alan tarayıcıda localStorage içinde saklar.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="closeSettingsModal2" type="button">Tamam</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="profileModal">
@@ -1774,24 +1794,25 @@ function setupAddForm(username, user){
 /* ===========================
    AI ESTIMATOR
    =========================== */
-const AI_SETTINGS_KEY = 'kivam_ai_settings';
-function loadAISettings(){
+const AI_SETTINGS_KEY_BASE = 'kivam_ai_settings_';
+function aiSettingsKey(username){ return AI_SETTINGS_KEY_BASE + (username || 'anon'); }
+function loadAISettings(username){
   try{
-    const s = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || '{}');
+    const s = JSON.parse(localStorage.getItem(aiSettingsKey(username)) || '{}');
     return { apiKey: s.apiKey || '', model: s.model || 'gpt-4.1-mini' };
   }catch(e){ return {apiKey:'', model:'gpt-4.1-mini'}; }
 }
-function saveAISettings(s){ localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(s)); }
+function saveAISettings(username, s){ localStorage.setItem(aiSettingsKey(username), JSON.stringify(s)); }
 
 let lastAIResult = null;
 
 function setupAIPanel(username, user){
   const $ = (id)=>document.getElementById(id);
-  const modeManual = modeManual;
-  const modeAI = modeAI;
-  const manualPane = manualPane;
-  const aiPane = aiPane;
-  if(!modeManual || !modeAI) return;
+  const modeManual = $('modeManual');
+  const modeAI = $('modeAI');
+  const manualPane = $('manualPane');
+  const aiPane = $('aiPane');
+  if(!modeManual || !modeAI || !manualPane || !aiPane) return;
 
   function setMode(mode){
     const isAI = mode === 'ai';
@@ -1804,34 +1825,71 @@ function setupAIPanel(username, user){
   modeAI.onclick = ()=>setMode('ai');
 
   // preselect AI meal based on time
-  const mealSel = aiMeal;
+  const mealSel = $('aiMeal');
   const h = new Date().getHours();
   if(h < 11) mealSel.value = 'breakfast';
   else if(h < 16) mealSel.value = 'lunch';
   else if(h < 22) mealSel.value = 'dinner';
   else mealSel.value = 'snack';
 
-  // settings
-  const settings = loadAISettings();
-  aiApiKey.value = settings.apiKey || '';
-  aiModel.value = settings.model || 'gpt-4.1-mini';
-  aiSettingsBtn.onclick = ()=>{ aiSettings.classList.toggle('hidden'); };
-  aiSaveKey.onclick = ()=>{
-    const s = { apiKey: aiApiKey.value.trim(), model: (aiModel.value.trim() || 'gpt-4.1-mini') };
-    saveAISettings(s);
-    setAIStatus('Ayarlar kaydedildi.', false);
+  // settings modal wiring
+  const settingsModal = $('settingsModal');
+  const btnSettings = $('btnSettings');
+  const closeSettingsModal = $('closeSettingsModal');
+  const closeSettingsModal2 = $('closeSettingsModal2');
+  const openSettings = ()=>{
+    const s = loadAISettings(username);
+    const k = $('aiApiKey'); const m = $('aiModel');
+    if(k) k.value = s.apiKey || '';
+    if(m) m.value = s.model || 'gpt-4.1-mini';
+    const msg = $('aiSettingsMsg'); if(msg){ msg.textContent=''; msg.classList.remove('err'); }
+    if(settingsModal) settingsModal.classList.add('show');
   };
-  aiClearKey.onclick = ()=>{
-    saveAISettings({apiKey:'', model: aiModel.value.trim() || 'gpt-4.1-mini'});
-    aiApiKey.value='';
-    setAIStatus('API anahtarı silindi.', false);
+  const closeSettings = ()=>{ if(settingsModal) settingsModal.classList.remove('show'); updateAIKeyHint(username); };
+  if(btnSettings) btnSettings.onclick = openSettings;
+  if(closeSettingsModal) closeSettingsModal.onclick = closeSettings;
+  if(closeSettingsModal2) closeSettingsModal2.onclick = closeSettings;
+  if(settingsModal) settingsModal.addEventListener('click', (e)=>{ if(e.target.id==='settingsModal') closeSettings(); });
+  const aiOpenSettings = $('aiOpenSettings');
+  const aiOpenSettings2 = $('aiOpenSettings2');
+  if(aiOpenSettings) aiOpenSettings.onclick = openSettings;
+  if(aiOpenSettings2) aiOpenSettings2.onclick = openSettings;
+
+  // settings actions
+  const aiSaveKey = $('aiSaveKey');
+  const aiClearKey = $('aiClearKey');
+  if(aiSaveKey) aiSaveKey.onclick = ()=>{
+    const s = { apiKey: ($('aiApiKey') ? $('aiApiKey').value.trim() : ''), model: (($('aiModel') && $('aiModel').value.trim()) || 'gpt-4.1-mini') };
+    saveAISettings(username, s);
+    const msg = $('aiSettingsMsg');
+    if(msg){ msg.textContent = 'Ayarlar kaydedildi. Bu hesap için geçerli.'; msg.classList.remove('err'); }
+    updateAIKeyHint(username);
+  };
+  if(aiClearKey) aiClearKey.onclick = ()=>{
+    const model = ($('aiModel') && $('aiModel').value.trim()) || 'gpt-4.1-mini';
+    saveAISettings(username, {apiKey:'', model});
+    if($('aiApiKey')) $('aiApiKey').value = '';
+    const msg = $('aiSettingsMsg');
+    if(msg){ msg.textContent = 'API anahtarı bu hesaptan silindi.'; msg.classList.remove('err'); }
+    updateAIKeyHint(username);
   };
 
-  aiCalcBtn.onclick = ()=> runAICalc();
-  aiApplyBtn.onclick = ()=> applyAIResult();
-  aiCopyBtn.onclick = ()=> copyAIResult();
+  updateAIKeyHint(username);
+
+  const calcBtn = $('aiCalcBtn');
+  const applyBtn = $('aiApplyBtn');
+  const copyBtn = $('aiCopyBtn');
+  if(calcBtn) calcBtn.onclick = ()=> runAICalc(username);
+  if(applyBtn) applyBtn.onclick = ()=> applyAIResult();
+  if(copyBtn) copyBtn.onclick = ()=> copyAIResult();
 }
 
+function updateAIKeyHint(username){
+  const hint = document.getElementById('aiKeyHint');
+  if(!hint) return;
+  const s = loadAISettings(username);
+  hint.classList.toggle('hidden', !!s.apiKey);
+}
 function setAIStatus(msg, isErr){
   const el = document.getElementById('aiStatus');
   if(!el) return;
@@ -1839,15 +1897,18 @@ function setAIStatus(msg, isErr){
   el.classList.toggle('err', !!isErr);
 }
 
-function getAISettingsFromUI(){
+function getAISettingsForUser(username){
+  // Prefer saved per-user settings; if modal is open, read current values too.
   const keyEl = document.getElementById('aiApiKey');
   const modelEl = document.getElementById('aiModel');
-  const apiKey = (keyEl ? keyEl.value.trim() : '') || loadAISettings().apiKey || '';
-  const model = (modelEl ? modelEl.value.trim() : '') || loadAISettings().model || 'gpt-4.1-mini';
+  const saved = loadAISettings(username);
+  const modalOpen = !!(document.getElementById('settingsModal') && document.getElementById('settingsModal').classList.contains('show'));
+  const apiKey = (modalOpen && keyEl ? keyEl.value.trim() : '') || saved.apiKey || '';
+  const model = ((modalOpen && modelEl ? modelEl.value.trim() : '') || saved.model || 'gpt-4.1-mini').trim() || 'gpt-4.1-mini';
   return {apiKey, model};
 }
 
-async function runAICalc(){
+async function runAICalc(username){
   const desc = (document.getElementById('aiInput').value || '').trim();
   const btn = document.getElementById('aiCalcBtn');
   const resultEl = document.getElementById('aiResult');
@@ -1858,15 +1919,18 @@ async function runAICalc(){
     setAIStatus('Lütfen yediğini detaylıca yaz.', true);
     return;
   }
-  const {apiKey, model} = getAISettingsFromUI();
+  const {apiKey, model} = getAISettingsForUser(username);
   if(!apiKey){
-    setAIStatus('API anahtarı gerekli. "API ayarları" kısmından OpenAI API anahtarını gir.', true);
-    document.getElementById('aiSettings').classList.remove('hidden');
+    setAIStatus('API anahtarı gerekli. Ayarlar bölümünden bu hesap için API anahtarını gir.', true);
+    const sm = document.getElementById('settingsModal');
+    if(sm) sm.classList.add('show');
+    updateAIKeyHint(username);
     return;
   }
 
-  // persist model choice (and key if typed) for convenience
-  saveAISettings({apiKey, model});
+  // persist model choice for convenience
+  const saved = loadAISettings(username);
+  saveAISettings(username, {apiKey: saved.apiKey || apiKey, model});
 
   btn.disabled = true;
   btn.textContent = 'Hesaplanıyor...';
