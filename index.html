@@ -2103,49 +2103,14 @@ function getTip(p, total, target, remaining){
 function bindAppEvents(username, user){
   const $ = (id)=>document.getElementById(id);
 
-  $('btnLogout').onclick = ()=>{ clearSession(); render(); };
-  $('btnProfile').onclick = ()=> openProfileModal();
-  $('btnEditProfile2').onclick = ()=> openProfileModal();
-  $('closeProfileModal').onclick = closeProfileModal;
-  $('cancelProfileModal').onclick = closeProfileModal;
-  $('profileModal').addEventListener('click', (e)=>{ if(e.target.id==='profileModal') closeProfileModal(); });
+  const logout = $('btnLogout') || $('logoutBtn');
+  if (logout) logout.onclick = ()=>{ clearSession(); render(); };
 
-  // day nav
-  $('prevDay').onclick = ()=>{ state.selectedDate = shiftDate(state.selectedDate, -1); render(); };
-  $('nextDay').onclick = ()=>{ state.selectedDate = shiftDate(state.selectedDate, 1); render(); };
+  const btnProfile = $('btnProfile') || $('openProfileBtn');
+  if (btnProfile) btnProfile.onclick = openProfileModal;
+  const btnEditProfile2 = $('btnEditProfile2');
+  if (btnEditProfile2) btnEditProfile2.onclick = openProfileModal;
 
-  // history click
-  document.querySelectorAll('.history-item[data-date]').forEach(el=>{
-    el.onclick = ()=>{ state.selectedDate = el.getAttribute('data-date'); render(); };
-  });
-
-  // delete
-  document.querySelectorAll('[data-del]').forEach(btn=>{
-    btn.onclick = ()=>{
-      const id = btn.getAttribute('data-del');
-      const ctx = getCtx(); if(!ctx) return;
-      ctx.user.entries = ctx.user.entries.filter(e=>e.id !== id);
-      persistUser(ctx.username, ctx.user);
-      render();
-    };
-  });
-
-  // profile form live preview
-  const pmForm = $('profileForm');
-  const pmPreview = ()=>{
-    const prof = readProfileModal();
-    const t = calcTarget(prof);
-    $('pmTargetPreview').textContent = t.target ? formatKcal(t.target) : '-';
-    const manual = $('pmTargetManual');
-    if(!manual.dataset.touched) manual.value = t.target || '';
-  };
-  pmForm.addEventListener('input', pmPreview);
-  pmForm.addEventListener('change', pmPreview);
-  $('pmTargetManual').addEventListener('input', ()=>{ $('pmTargetManual').dataset.touched = '1'; });
-  pmPreview();
-  $('saveProfileModal').onclick = ()=> saveProfileModal();
-
-  // add form
   setupDateNav(username, user);
   setupAddForm(username, user);
   setupProfileModal(username, user);
@@ -2201,6 +2166,8 @@ function shiftDate(iso, delta){
   d.setDate(d.getDate()+delta);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+
+function addDays(iso, delta){ return shiftDate(iso, delta); }
 
 /* ===========================
    ADD FOOD / SUGGESTIONS
@@ -2585,11 +2552,15 @@ function setupAddForm(username, user){
 }
 
 function setupDateNav(username, user){
-  document.getElementById('prevDayBtn').addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, -1); render(); });
-  document.getElementById('nextDayBtn').addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, 1); render(); });
-  document.getElementById('todayBtn').addEventListener('click', ()=>{ state.selectedDate = todayISO(); render(); });
+  const prev = document.getElementById('prevDayBtn') || document.getElementById('prevDay');
+  const next = document.getElementById('nextDayBtn') || document.getElementById('nextDay');
+  const todayBtn = document.getElementById('todayBtn');
   const dp = document.getElementById('datePicker');
-  dp.addEventListener('change', ()=>{ if(dp.value) { state.selectedDate = dp.value; render(); } });
+  if(prev) prev.addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, -1); render(); });
+  if(next) next.addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, 1); render(); });
+  if(todayBtn) todayBtn.addEventListener('click', ()=>{ state.selectedDate = todayISO(); render(); });
+  if(dp) dp.addEventListener('change', ()=>{ if(dp.value) { state.selectedDate = dp.value; render(); } });
+
   document.querySelectorAll('.history-item[data-date]').forEach(el=>{
     el.addEventListener('click', ()=>{ const d = el.getAttribute('data-date'); if(d){ state.selectedDate = d; render(); } });
   });
@@ -2610,19 +2581,37 @@ function closeProfileModal(){ const modal = document.getElementById('profileModa
 
 function setupProfileModal(username, user){
   const modal = document.getElementById('profileModal');
-  document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
-  document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
-  document.getElementById('cancelProfile').addEventListener('click', closeProfileModal);
-  modal.addEventListener('click', (e)=>{ if(e.target === modal) closeProfileModal(); });
+  const openBtn = document.getElementById('openProfileBtn') || document.getElementById('btnProfile');
+  const closeBtn = document.getElementById('closeProfileModal');
+  const cancelBtn = document.getElementById('cancelProfile') || document.getElementById('cancelProfileModal');
+  const editBtn2 = document.getElementById('btnEditProfile2');
+  if(openBtn) openBtn.addEventListener('click', openProfileModal);
+  if(editBtn2) editBtn2.addEventListener('click', openProfileModal);
+  if(closeBtn) closeBtn.addEventListener('click', closeProfileModal);
+  if(cancelBtn) cancelBtn.addEventListener('click', closeProfileModal);
+  if(modal) modal.addEventListener('click', (e)=>{ if(e.target === modal) closeProfileModal(); });
+  const getSex = ()=> (document.querySelector('input[name="pmSex"]:checked')||{}).value || (document.getElementById('pmSexM')?.checked ? 'male' : 'female');
   const fields = ['pmWeight','pmTargetWeight','pmHeight','pmAge','pmActivity','pmGoal','pmSexF','pmSexM'];
   const recalc = ()=>{
-    const profile = { sex: document.getElementById('pmSexM').checked ? 'male' : 'female', age: parseInt(document.getElementById('pmAge').value,10) || 0, height: parseFloat(document.getElementById('pmHeight').value) || 0, weight: parseFloat(document.getElementById('pmWeight').value) || 0, targetWeight: parseFloat(document.getElementById('pmTargetWeight').value) || 0, activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value };
+    const pmAge=document.getElementById('pmAge');
+    const pmHeight=document.getElementById('pmHeight');
+    const pmWeight=document.getElementById('pmWeight');
+    const pmTargetWeight=document.getElementById('pmTargetWeight');
+    const pmActivity=document.getElementById('pmActivity');
+    const pmGoal=document.getElementById('pmGoal');
+    const pmTargetManual=document.getElementById('pmTargetManual');
+    const pmTargetPreview=document.getElementById('pmTargetPreview');
+    const profile = { sex: getSex(), age: parseInt(pmAge?.value,10) || 0, height: parseFloat(pmHeight?.value) || 0, weight: parseFloat(pmWeight?.value) || 0, targetWeight: parseFloat(pmTargetWeight?.value) || 0, activity: pmActivity?.value || 'moderate', goal: pmGoal?.value || 'maintain' };
     const t = calcTarget(profile);
-    if(t) document.getElementById('pmTargetManual').value = String(t);
+    const target = (t && typeof t === 'object') ? t.target : t;
+    if(target && pmTargetManual && !pmTargetManual.dataset.touched) pmTargetManual.value = String(target);
+    if(pmTargetPreview) pmTargetPreview.textContent = target ? formatKcal(target) : '-';
   };
   fields.forEach(id=>{ const el = document.getElementById(id); if(!el) return; el.addEventListener('input', recalc); el.addEventListener('change', recalc); });
-  document.getElementById('recalcTargetBtn').addEventListener('click', ()=>{ recalc(); });
-  document.getElementById('saveProfileBtn').addEventListener('click', ()=>{
+  document.querySelectorAll('input[name="pmSex"]').forEach(el=>{ el.addEventListener('change', recalc); });
+  const recalcBtn = document.getElementById('recalcTargetBtn'); if(recalcBtn) recalcBtn.addEventListener('click', ()=>{ recalc(); });
+  const saveBtn = document.getElementById('saveProfileBtn') || document.getElementById('saveProfileModal');
+  if(saveBtn) saveBtn.addEventListener('click', ()=>{
     const name = (document.getElementById('pmName').value||'').trim();
     const err = document.getElementById('pmError'); err.classList.remove('show'); err.textContent='';
     const profile = { sex: document.getElementById('pmSexM').checked ? 'male' : 'female', age: parseInt(document.getElementById('pmAge').value,10), height: parseFloat(document.getElementById('pmHeight').value), weight: parseFloat(document.getElementById('pmWeight').value), targetWeight: parseFloat(document.getElementById('pmTargetWeight').value), activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value, dailyTarget: parseInt(document.getElementById('pmTargetManual').value,10) };
@@ -2689,7 +2678,7 @@ function setupFavToggles(username, user){
   });
 }
 function setupSettings(){
-  const btn = document.getElementById('openSettingsBtn');
+  const btn = document.getElementById('openSettingsBtn') || document.getElementById('btnSettings');
   const modal = document.getElementById('settingsModal');
   const close1 = document.getElementById('closeSettingsModal');
   const msg = document.getElementById('settingsMsg');
