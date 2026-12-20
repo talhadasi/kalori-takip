@@ -2725,6 +2725,25 @@ function setupSettings(){
     }catch(e){ if(msg){ msg.textContent = 'Silme işlemi başarısız.'; msg.classList.add('err'); } }
   };
 }
+const THEME_KEY = 'kivam_theme';
+function loadTheme(){
+  try { return localStorage.getItem(THEME_KEY) || 'mint'; } catch(e){ return 'mint'; }
+}
+function saveTheme(t){
+  try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+}
+function applyTheme(t){
+  const theme = t || loadTheme() || 'mint';
+  const body = document.body;
+  body.classList.remove('theme-sunset','theme-ocean','theme-dark');
+  if(theme === 'sunset') body.classList.add('theme-sunset');
+  else if(theme === 'ocean') body.classList.add('theme-ocean');
+  else if(theme === 'dark') body.classList.add('theme-dark');
+  saveTheme(theme);
+  document.querySelectorAll('[data-theme]').forEach(el=>{
+    el.classList.toggle('active', el.getAttribute('data-theme') === theme);
+  });
+}
 function syncThemeCards(){
   const t = loadTheme();
   document.querySelectorAll('[data-theme]').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-theme') === t); });
