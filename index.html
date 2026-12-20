@@ -117,9 +117,10 @@ button{cursor:pointer}
 .mini-goal .meta{margin-top:8px;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
 
 /* Add form */
-.add-grid{display:grid;grid-template-columns:minmax(0,1.4fr) 140px 160px auto;gap:10px;align-items:end}
-@media (max-width:900px){.add-grid{grid-template-columns:1fr 1fr;}}
-@media (max-width:520px){.add-grid{grid-template-columns:1fr;}}
+.add-grid{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(110px,.45fr) minmax(170px,.8fr) minmax(140px,.6fr) auto;gap:10px;align-items:end}
+@media (max-width:1100px){.add-grid{grid-template-columns:minmax(0,1fr) 130px 1fr 1fr;}}
+@media (max-width:760px){.add-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:480px){.add-grid{grid-template-columns:1fr;}}
 .add-grid .field{margin:0}
 .add-grid label{display:block;font-size:.8rem;font-weight:700;color:#44554C;margin-bottom:6px}
 .add-grid input,.add-grid select{width:100%;padding:12px 12px;border-radius:12px;border:1px solid #D5E1D8;background:#FBFCFA;font-size:.92rem}
@@ -483,7 +484,7 @@ const FOOD_DB = [
   {name:'Tam buğday ekmeği', kcal:247, portion:'1 dilim (30g) = 74 kcal'},
   {name:'Çavdar ekmeği', kcal:259, portion:'1 dilim (30g) = 78 kcal'},
   {name:'Kepek ekmeği', kcal:250, portion:'1 dilim (30g) = 75 kcal'},
-  {name:'Lavaş', kcal:264, portion:'1 adet (~70g) = 185 kcal'},
+  {name:'Lavaş (tandır/orta)', kcal:275, portion:'1 adet (~70g) = 193 kcal (ince/kalınlığa göre 170-230 kcal)'},
   {name:'Tortilla/lavaş (ince)', kcal:300, portion:'1 adet (~50g) = 150 kcal'},
   {name:'Bazlama', kcal:280, portion:'100g = 280 kcal (tahmini)'},
   {name:'Simit', kcal:272, portion:'1 adet (100g) = 272 kcal'},
@@ -568,46 +569,65 @@ const FOOD_DB = [
   {name:'Ton balığı (suda, süzülmüş)', kcal:116, portion:'1 kutu (80g) = 93 kcal'},
   {name:'Ton balığı (yağda, süzülmüş)', kcal:198, portion:'1 kutu (80g) = 158 kcal'},
 
-  // ===== DONAS / DÖNER / FAST FOOD (TAHMİNİ - RESMİ KALORİ YAYINLANMAMIŞ) =====
-  {name:'Donas Et Döner Dürüm (75g et, tahmini)', kcal:255, portion:'1 dürüm (~260g) = ~663 kcal (tahmini; resmi kalori açıklanmamış)'},
-  {name:'Donas Et Döner Dürüm (90g et, tahmini)', kcal:255, portion:'1 dürüm (~280g) = ~714 kcal (tahmini)'},
-  {name:'Donas Davul Et Dürüm (125g et, tahmini)', kcal:255, portion:'1 dürüm (~340g) = ~867 kcal (tahmini; resmi kalori açıklanmamış)'},
-  {name:'Donas Davul Et Dürüm (160g et, tahmini)', kcal:255, portion:'1 dürüm (~380g) = ~969 kcal (tahmini)'},
-  {name:'Donas Zurna Et Döner Dürüm (100-120g et, tahmini)', kcal:255, portion:'1 dürüm (~320g) = ~816 kcal (tahmini)'},
-  {name:'Donas Special Et Döner Dürüm (tahmini)', kcal:250, portion:'1 dürüm (~300g) = ~750 kcal (tahmini; sos/turşu içeriğine göre değişir)'},
-  {name:'Donas Bol Malzeme Et Döner Dürüm (tahmini)', kcal:255, portion:'1 dürüm (~320g) = ~816 kcal (tahmini)'},
-  {name:'Donas Tavuk Döner Dürüm (90g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~280g) = ~658 kcal (tahmini; resmi kalori açıklanmamış)'},
-  {name:'Donas Davul Tavuk Dürüm (140g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~340g) = ~799 kcal (tahmini)'},
-  {name:'Donas Davul Tavuk Dürüm (160g tavuk, tahmini)', kcal:235, portion:'1 dürüm (~370g) = ~870 kcal (tahmini)'},
-  {name:'Donas Special Tavuk Döner Dürüm (tahmini)', kcal:235, portion:'1 dürüm (~320g) = ~752 kcal (tahmini)'},
-  {name:'Donas Tavuk Zurna Dürüm Döner (110g, tahmini)', kcal:235, portion:'1 dürüm (~320g) = ~752 kcal (tahmini)'},
-  {name:'Donas Tavuk Döner Porsiyon (tahmini)', kcal:230, portion:'1 porsiyon (~380g) = ~874 kcal (tahmini)'},
-  {name:'Donas Et Döner Porsiyon (tahmini)', kcal:250, portion:'1 porsiyon (~380g) = ~950 kcal (tahmini)'},
-  {name:'Tavuk döner dürüm (genel, tahmini)', kcal:235, portion:'1 dürüm (~300g) = ~705 kcal (sos/patates/yağ ile değişir)'},
-  {name:'Et döner dürüm (genel, tahmini)', kcal:255, portion:'1 dürüm (~300g) = ~765 kcal (sos/patates/yağ ile değişir)'},
-  {name:'Tavuk döner porsiyon (pilavlı, tahmini)', kcal:230, portion:'1 porsiyon (~400g) = ~920 kcal (tahmini)'},
-  {name:'Et döner porsiyon (pilavlı, tahmini)', kcal:250, portion:'1 porsiyon (~400g) = ~1000 kcal (tahmini)'},
-  {name:'Tavuk döner ekmek arası (tahmini)', kcal:230, portion:'1 adet (~250g) = ~575 kcal (tahmini)'},
-  {name:'Et döner ekmek arası (tahmini)', kcal:255, portion:'1 adet (~250g) = ~640 kcal (tahmini)'},
-  {name:'Dürüm döner (büyük, soslu, tahmini)', kcal:245, portion:'1 büyük dürüm (~400g) = ~980 kcal (tahmini)'},
-  {name:'Hamburger (klasik, fast food)', kcal:260, portion:'1 adet (~170g) = ~442 kcal (markaya göre değişir)'},
-  {name:'Cheeseburger (fast food)', kcal:295, portion:'1 adet (~170g) = ~500 kcal (markaya göre değişir)'},
-  {name:'Double burger (fast food)', kcal:300, portion:'1 adet (~250g) = ~750 kcal (tahmini)'},
-  {name:'Tavuk burger (fast food)', kcal:265, portion:'1 adet (~190g) = ~504 kcal (tahmini)'},
-  {name:'Pizza (karışık, ortalama)', kcal:260, portion:'1 dilim (120g) = 312 kcal (tahmini)'},
-  {name:'Pizza (margarita, ortalama)', kcal:240, portion:'1 dilim (120g) = 288 kcal (tahmini)'},
-  {name:'Lahmacun (restoran, tahmini)', kcal:235, portion:'1 adet (~140g) = ~330 kcal'},
-  {name:'Patates kızartması (fast food)', kcal:312, portion:'1 orta porsiyon (150g) = 468 kcal'},
-  {name:'Patates kızartması (küçük porsiyon)', kcal:312, portion:'1 küçük porsiyon (90g) = 281 kcal'},
-  {name:'Nugget (tavuk)', kcal:296, portion:'6 adet (~100g) = 296 kcal (markaya göre değişir)'},
-  {name:'Soğan halkası (fast food)', kcal:332, portion:'1 porsiyon (100g) = 332 kcal'},
-  {name:'Tost (kaşarlı)', kcal:300, portion:'1 adet (~160g) = 480 kcal (tahmini)'},
-  {name:'Tost (sucuklu kaşarlı)', kcal:360, portion:'1 adet (~180g) = 648 kcal (tahmini)'},
-  {name:'Tost (karışık)', kcal:340, portion:'1 adet (~180g) = 612 kcal (tahmini)'},
-  {name:'Sandviç (peynirli, hazır)', kcal:290, portion:'1 adet (~150g) = 435 kcal (tahmini)'},
-  {name:'Kumru (tahmini)', kcal:290, portion:'1 adet (~300g) = ~870 kcal (tahmini)'},
-  {name:'Tantuni (tavuk, tahmini)', kcal:240, portion:'1 dürüm (~250g) = ~600 kcal (tahmini)'},
-  {name:'Tantuni (et, tahmini)', kcal:260, portion:'1 dürüm (~250g) = ~650 kcal (tahmini)'},
+  // ===== DONAS / DÖNER / FAST FOOD (TAHMİNİ - RESMİ KALORİ TABLOSU YAYINLANMAMIŞ) =====
+  // KAYNAK/NOT (dürüst): Donas resmi sitesinde ürün içerikleri ve et gramajları yazıyor (75/90/100/110/125/140/160g vb.)
+  // ancak kcal açıklanmıyor. Aşağıdaki değerler bileşen hesabıyla tahmindir.
+  // Varsayımlar (ortalama): dürüm lavaşı 286 kcal/100g, et döner (pişmiş) 275 kcal/100g, tavuk döner 230 kcal/100g,
+  // patates kızartması 312 kcal/100g, mayonez 680 kcal/100g, Hatay sos 150 kcal/100g, sebze/turşu 15 kcal/100g.
+  // Gerçek değer şube, sos/patates miktarı, lavaş ağırlığı ve et yağına göre ±%15 değişebilir.
+
+  {name:'Donas Et Döner Dürüm (75g et - tahmini)', kcal:267, portion:'1 dürüm (~267g) ≈ 713 kcal (TAHMİNİ; resmi kalori yok). Hesap: lavaş 90g(257)+et 75g(206)+patates 45g(140)+mayonez 12g(82)+sos 15g(23)+sebze 30g(5). Olası aralık ~640-790 kcal.'},
+  {name:'Donas Et Döner Dürüm (90g et - tahmini)', kcal:268, portion:'1 dürüm (~292g) ≈ 784 kcal (TAHMİNİ). Hesap: lavaş 95g(272)+et 90g(248)+patates 50g(156)+mayonez 12g(82)+sos 15g(23)+sebze 30g(5). Aralık ~700-860 kcal.'},
+  {name:'Donas Bol Malzeme Et Döner Dürüm (110g et - tahmini)', kcal:269, portion:'1 dürüm (~338g) ≈ 909 kcal (TAHMİNİ). Hesap: lavaş 105g(300)+et 110g(303)+patates 55g(172)+mayonez 15g(102)+sos 18g(27)+sebze 35g(5). Aralık ~820-1000 kcal.'},
+  {name:'Donas Zurna Et Döner Dürüm (100g et - tahmini)', kcal:269, portion:'1 dürüm (~338g) ≈ 910 kcal (TAHMİNİ). Hesap: uzun lavaş 115g(329)+et 100g(275)+patates 55g(172)+mayonez 15g(102)+sos 18g(27)+sebze 35g(5). Aralık ~820-1000 kcal.'},
+  {name:'Donas Et Zurna Dürüm Döner (110g et - tahmini)', kcal:270, portion:'1 dürüm (~353g) ≈ 953 kcal (TAHMİNİ). Hesap: lavaş 115g(329)+et 110g(302)+patates 60g(187)+mayonez 15g(102)+sos 18g(27)+sebze 35g(5). Aralık ~860-1050 kcal.'},
+  {name:'Donas Davul Et Dürüm (125g et - tahmini)', kcal:274, portion:'1 dürüm (~393g) ≈ 1076 kcal (TAHMİNİ). Hesap: büyük lavaş 130g(372)+et 125g(344)+patates 65g(203)+mayonez 18g(122)+sos 20g(30)+sebze 35g(5). Aralık ~960-1180 kcal.'},
+  {name:'Donas Davul Et Dürüm (160g et - tahmini)', kcal:277, portion:'1 dürüm (~455g) ≈ 1259 kcal (TAHMİNİ). Hesap: büyük/çift lavaş 150g(429)+et 160g(440)+patates 70g(218)+mayonez 20g(136)+sos 20g(30)+sebze 35g(5). Aralık ~1120-1380 kcal.'},
+  {name:'Donas Davul Et Dürüm (orta/büyük porsiyon - tahmini)', kcal:275, portion:'1 dürüm (~420g) ≈ 1155 kcal (TAHMİNİ). Et/sos/patates miktarına göre ~950-1300 kcal.'},
+
+  {name:'Donas Tavuk Döner Dürüm (90g tavuk - tahmini)', kcal:254, portion:'1 dürüm (~292g) ≈ 743 kcal (TAHMİNİ; resmi kalori yok). Hesap: lavaş 95g(272)+tavuk 90g(207)+patates 50g(156)+mayonez 12g(82)+sos 15g(23)+sebze 30g(5). Aralık ~660-820 kcal.'},
+  {name:'Donas Bol Malzeme Tavuk Döner Dürüm (95-110g tavuk - tahmini)', kcal:250, portion:'1 dürüm (~335g) ≈ 839 kcal (TAHMİNİ). Hesap: lavaş 105g(300)+tavuk 110g(253)+patates 55g(172)+mayonez 12g(82)+sos 18g(27)+sebze 35g(5). Aralık ~750-930 kcal.'},
+  {name:'Donas Tavuk Zurna Dürüm Döner (110g tavuk - tahmini)', kcal:252, portion:'1 dürüm (~350g) ≈ 883 kcal (TAHMİNİ). Hesap: uzun lavaş 115g(329)+tavuk 110g(253)+patates 60g(187)+mayonez 12g(82)+sos 18g(27)+sebze 35g(5). Aralık ~790-970 kcal.'},
+  {name:'Donas Special Tavuk Döner Dürüm (100-110g tavuk - tahmini)', kcal:247, portion:'1 dürüm (~330g) ≈ 816 kcal (TAHMİNİ). Hesap: lavaş 105g(300)+tavuk 100g(230)+patates 55g(172)+mayonez 12g(82)+sos 18g(27)+sebze 40g(6). Aralık ~730-900 kcal.'},
+  {name:'Donas Davul Tavuk Dürüm (140g tavuk - tahmini)', kcal:255, portion:'1 dürüm (~405g) ≈ 1034 kcal (TAHMİNİ). Hesap: büyük lavaş 130g(372)+tavuk 140g(322)+patates 65g(203)+mayonez 15g(102)+sos 20g(30)+sebze 35g(5). Aralık ~930-1140 kcal.'},
+  {name:'Donas Davul Tavuk Dürüm (160g tavuk, çift lavaş - tahmini)', kcal:259, portion:'1 dürüm (~453g) ≈ 1173 kcal (TAHMİNİ). Hesap: çift lavaş 150g(429)+tavuk 160g(368)+patates 70g(218)+mayonez 18g(122)+sos 20g(30)+sebze 35g(5). Aralık ~1050-1290 kcal.'},
+  {name:'Donas Davul Tavuk Dürüm (orta/büyük porsiyon - tahmini)', kcal:252, portion:'1 dürüm (~410g) ≈ 1033 kcal (TAHMİNİ). Gramaj/sos/patates seçimine göre ~900-1200 kcal.'},
+
+  {name:'Donas Tavuk Döner Porsiyon (tahmini)', kcal:225, portion:'1 porsiyon (~380g) ≈ 855 kcal (TAHMİNİ). Tipik: tavuk 140g + pilav 150g + garnitür; sos/yağ eklenirse artar.'},
+  {name:'Donas Et Döner Porsiyon (tahmini)', kcal:245, portion:'1 porsiyon (~380g) ≈ 931 kcal (TAHMİNİ). Tipik: et 140g + pilav 150g + garnitür; sos/yağ eklenirse artar.'},
+
+  {name:'Tavuk döner dürüm (standart, genel - tahmini)', kcal:248, portion:'1 dürüm (~290g) ≈ 720 kcal (tahmini). Lavaş+100g tavuk+patates+sos/mayonez dahil; sos azaltılırsa ~600 kcal.'},
+  {name:'Et döner dürüm (standart, genel - tahmini)', kcal:268, portion:'1 dürüm (~290g) ≈ 777 kcal (tahmini). Lavaş+100g et+patates+sos/mayonez dahil; sos azaltılırsa ~660 kcal.'},
+  {name:'Tavuk döner dürüm (büyük - tahmini)', kcal:252, portion:'1 büyük dürüm (~400g) ≈ 1008 kcal (tahmini).'},
+  {name:'Et döner dürüm (büyük - tahmini)', kcal:272, portion:'1 büyük dürüm (~400g) ≈ 1088 kcal (tahmini).'},
+  {name:'Tavuk döner porsiyon (pilavlı, genel - tahmini)', kcal:225, portion:'1 porsiyon (~450g) ≈ 1013 kcal (pilav+döner+salata; tereyağı/sos ile değişir).'},
+  {name:'Et döner porsiyon (pilavlı, genel - tahmini)', kcal:245, portion:'1 porsiyon (~450g) ≈ 1103 kcal (pilav+döner+salata; yağ ile değişir).'},
+  {name:'Tavuk döner ekmek arası (tahmini)', kcal:235, portion:'1 adet (~260g) ≈ 611 kcal (yarım ekmek+120g döner+sebze+az sos).'},
+  {name:'Et döner ekmek arası (tahmini)', kcal:255, portion:'1 adet (~260g) ≈ 663 kcal (yarım ekmek+120g döner+sebze+az sos).'},
+  {name:'Dürüm lavaşı/tortilla (tek, büyük)', kcal:286, portion:'1 büyük lavaş (~90g) ≈ 257 kcal (markaya göre 270-300 kcal/100g).'},
+  {name:'Lavaş (ince, tandır, tek)', kcal:275, portion:'1 adet (~70g) ≈ 193 kcal.'},
+  {name:'Mayonez (porsiyon)', kcal:680, portion:'1 yemek kaşığı (~15g) = 102 kcal (dürüm sosu için kritik).'},
+  {name:'Ketçap (porsiyon)', kcal:101, portion:'1 yemek kaşığı (~15g) = 15 kcal.'},
+  {name:'Patates kızartması (dürüm içi porsiyon)', kcal:312, portion:'1 küçük porsiyon (~50g) = 156 kcal; dürüm içi patates kaloriye belirgin ekler.'},
+
+  {name:'Hamburger (klasik, fast food)', kcal:260, portion:'1 adet (~120-170g) ≈ 310-440 kcal (markaya göre değişir).'},
+  {name:'Cheeseburger (fast food)', kcal:280, portion:'1 adet (~120-170g) ≈ 340-480 kcal (markaya göre değişir).'},
+  {name:'Double burger (fast food)', kcal:295, portion:'1 adet (~220-280g) ≈ 650-830 kcal (tahmini).'},
+  {name:'Tavuk burger (fast food)', kcal:265, portion:'1 adet (~180-220g) ≈ 480-580 kcal (tahmini).'},
+  {name:'Pizza (karışık, ortalama)', kcal:260, portion:'1 dilim (120g) = 312 kcal; orta boy 1/8 dilim varsayımı (tahmini).'},
+  {name:'Pizza (margarita, ortalama)', kcal:240, portion:'1 dilim (120g) = 288 kcal (tahmini).'},
+  {name:'Lahmacun (restoran, ince)', kcal:210, portion:'1 adet (~120g) ≈ 250 kcal; yağlı/kalın olursa 300-380 kcal.'},
+  {name:'Patates kızartması (fast food, porsiyon)', kcal:312, portion:'100g = 312 kcal; orta porsiyon (~110-130g) ≈ 340-405 kcal.'},
+  {name:'Patates kızartması (küçük porsiyon)', kcal:312, portion:'1 küçük porsiyon (~75-90g) ≈ 235-280 kcal.'},
+  {name:'Nugget (tavuk)', kcal:270, portion:'6 adet (~100g) ≈ 270 kcal (markaya göre 250-300 kcal).'},
+  {name:'Soğan halkası (fast food)', kcal:332, portion:'1 porsiyon (100g) = 332 kcal.'},
+  {name:'Tost (kaşarlı, beyaz ekmek)', kcal:330, portion:'1 adet (~170g) ≈ 560 kcal (ekmek+kaşar+tereyağına göre değişir).'},
+  {name:'Tost (sucuklu kaşarlı)', kcal:365, portion:'1 adet (~190g) ≈ 695 kcal (tahmini).'},
+  {name:'Tost (karışık)', kcal:345, portion:'1 adet (~190g) ≈ 655 kcal (tahmini).'},
+  {name:'Sandviç (peynirli, hazır)', kcal:290, portion:'1 adet (~150g) = 435 kcal (tahmini).'},
+  {name:'Kumru (İzmir, tahmini)', kcal:290, portion:'1 adet (~300g) ≈ 870 kcal (sucuk/sosis/kaşar miktarına göre değişir).'},
+  {name:'Tantuni (tavuk, dürüm - tahmini)', kcal:240, portion:'1 dürüm (~230-260g) ≈ 580-620 kcal (yağ oranı çok belirleyici).'},
+  {name:'Tantuni (et, dürüm - tahmini)', kcal:260, portion:'1 dürüm (~230-260g) ≈ 620-680 kcal (yağ oranı çok belirleyici).'},
 
   // ===== SALATA / SEBZE / YAN ÜRÜN =====
   {name:'Yeşil salata (sadesiz)', kcal:20, portion:'1 kase (150g) = 30 kcal'},
@@ -663,40 +683,109 @@ const FOOD_DB = [
   {name:'Popcorn (yağlı/sinema)', kcal:500, portion:'1 orta kova (100g) = 500 kcal (tahmini)'},
 
   // ===== ETİ (PAKETLİ / ETİKET BAZLI) =====
-  {name:'Eti Browni Intense (50g)', kcal:455, portion:'1 paket (50g) = 228 kcal (etiket; bazı kaynaklar 232 kcal)'},
-  {name:'Eti Browni Intense Gold (48g)', kcal:461, portion:'1 paket (48g) = 221 kcal (Migros/etiket)'},
-  {name:'Eti Browni Gold Çikolatalı (45g)', kcal:433, portion:'1 paket (45g) = 195 kcal (etiket)'},
-  {name:'Eti Browni Gold Vişneli (45g)', kcal:431, portion:'1 paket (45g) = 194 kcal (etiket)'},
-  {name:'Eti Browni Klasik Çikolatalı', kcal:442, portion:'100g = 442 kcal (porsiyon gramajına göre hesapla)'},
-  {name:'Eti Browni Intense Mini (16g)', kcal:477, portion:'1 adet (16g) = 76 kcal (etiket/yaklaşık)'},
-  {name:'Eti Browni Intense Mini Çikolatalı (100g)', kcal:477, portion:'100g = 477 kcal (paket/adet gramajına göre hesapla)'},
-  {name:'Eti Browni Gold Mini', kcal:450, portion:'100g = ~450 kcal (çeşide göre değişir)'},
-  {name:'Eti Browni (genel, 100g)', kcal:450, portion:'100g = 450 kcal (çeşide göre değişir; etikete bak)'},
-  {name:'Eti Gong Mısır Çerezi (klasik)', kcal:460, portion:'100g = 460 kcal (paket gramajına göre çarp)'},
-  {name:'Eti Gong Acılı Mısır Çerezi', kcal:442, portion:'100g = 442 kcal (paket gramajına göre çarp)'},
-  {name:'Eti Gong Süt Mısır & Acılı (68g)', kcal:432, portion:'100g = 432 kcal; 1 paket (68g) = ~294 kcal (Migros)'},
-  {name:'Eti Gong Baharatlı Mısır Çerezi', kcal:450, portion:'100g = ~450 kcal (pakete göre değişir)'},
-  {name:'Eti Gong Peynirli & Acı Mısır Çerezi', kcal:450, portion:'100g = ~450 kcal (pakete göre değişir)'},
-  {name:'Eti Gong Peynirli Mısır Çerezi', kcal:455, portion:'100g = ~455 kcal (pakete göre değişir)'},
-  {name:'Eti Gong BBQ/Barbekü Mısır Çerezi', kcal:445, portion:'100g = ~445 kcal (pakete göre değişir)'},
-  {name:'Eti Gong Pops (baharatlı, 100g)', kcal:485, portion:'100g = 485 kcal (kaynağa göre değişir)'},
-  {name:'Eti Canga (kakaolu fındık kremalı)', kcal:530, portion:'1 adet (45g) = ~239 kcal (tahmini/etikete göre değişir)'},
-  {name:'Eti Cin (portakallı bisküvi)', kcal:480, portion:'100g = 480 kcal (tahmini; etikete göre değişir)'},
-  {name:'Eti Nero', kcal:450, portion:'100g = ~450 kcal (çeşide göre değişir)'},
-  {name:'Eti Tutku (bisküvi)', kcal:490, portion:'100g = ~490 kcal (çeşide göre değişir)'},
-  {name:'Eti Burçak (klasik)', kcal:450, portion:'4 adet (~28g) = ~126 kcal (tahmini)'},
-  {name:'Eti Form (kepekli bisküvi)', kcal:420, portion:'100g = ~420 kcal (çeşide göre değişir)'},
+  // Not: Paketli ürünlerde 100g değeri etikete göredir; paket gramajı değişirse kcal = kcal/100g * gramaj.
+  {name:'Eti Browni Intense Çikolatalı Kek (50g)', kcal:455, portion:'1 paket (50g) = 228 kcal. Etiket (Migros/Üretici): 455 kcal/100g, yağ 24g, karbonhidrat 53g, şeker 38g, protein 4.5g, lif 4.1g, tuz 0.9g.'},
+  {name:'Eti Browni Intense 10 Kakaolu Kek (50g)', kcal:455, portion:'1 paket (50g) = 228 kcal (etiket bazlı, Intense serisi ile aynı beyan/100g).'},
+  {name:'Eti Browni Intense Gold Karamelize Beyaz Çikolatalı (48g)', kcal:461, portion:'1 paket (48g) = 221 kcal. Etiket (Eti/Migros): 461 kcal/100g, yağ 28g (doymuş 18g), karbonhidrat 51g, şeker 36g, protein 6.4g, lif 1.3g, tuz 0.77g.'},
+  {name:'Eti Browni Gold Çikolatalı (45g)', kcal:433, portion:'1 paket (45g) = 195 kcal (paket etiketi; Gold klasik seri).'},
+  {name:'Eti Browni Gold Vişneli (45g)', kcal:431, portion:'1 paket (45g) = 194 kcal (paket etiketi).'},
+  {name:'Eti Browni Gold Mini (çikolatalı, 100g baz)', kcal:450, portion:'100g ≈ 450 kcal (mini/çeşide göre değişir; paketteki gramajdan hesapla).'},
+  {name:'Eti Browni Intense Mini (10g adet, yaklaşık)', kcal:464, portion:'1 adet (10g) ≈ 46 kcal; 1 küçük paket (20g) ≈ 93 kcal. (Mini Intense ortalama 464 kcal/100g baz alınmıştır; paketin gramajına göre hesapla).'},
+  {name:'Eti Browni Intense Mini (160g paket - bilgi)', kcal:464, portion:'100g = 464 kcal (mini seri beyanı bazı kaynaklarda 464 kcal/100g). Paketi gramaja bölerek hesapla.'},
+  {name:'Eti Browni Klasik Çikolatalı (100g baz)', kcal:442, portion:'100g = 442 kcal (klasik Browni çikolatalı; porsiyon gramajına göre hesapla).'},
+
+  {name:'Eti Gong Mısır Çerezi (klasik, 100g)', kcal:459, portion:'100g = 459 kcal. Eti beyanı: 459 kcal/100g, karbonhidrat 71.3g, protein 5.8g, yağ 16.2g, lif 2.4g, tuz 1.7g.'},
+  {name:'Eti Gong Mısır Çerezi (64g paket)', kcal:459, portion:'1 paket (64g) = 294 kcal (100g = 459 kcal).'},
+  {name:'Eti Gong Acılı Mısır Çerezi (100g)', kcal:442, portion:'100g = 442 kcal (Fatsecret/Eti acılı varyant beyanı). Karbonhidrat 68g, yağ 15g, protein 7.5g.'},
+  {name:'Eti Gong Acılı Mısır Çerezi (80g paket)', kcal:442, portion:'1 paket (80g) = 354 kcal (100g = 442 kcal).'},
+  {name:'Eti Gong Peynirli & Acılı Mısır ve Pirinç Patlağı (68g)', kcal:443, portion:'1 paket (68g) = 301 kcal. Migros etiketi: 443 kcal/100g, yağ 15g (doymuş 7.2g), karbonhidrat 70g, şeker 1.1g, lif 3.7g, protein 5g, tuz 1.8g.'},
+  {name:'Eti Gong Peynirli Mısır Çerezi (100g)', kcal:450, portion:'100g ≈ 450 kcal (varyanta göre değişir; paket etiketini kontrol et).'},
+  {name:'Eti Gong BBQ/Barbekü Mısır Çerezi (100g)', kcal:442, portion:'100g = 442 kcal (Fatsecret BBQ varyant beyanı). Karbonhidrat 73g, yağ 13g, protein 5.7g.'},
+  {name:'Eti Gong Baharatlı Mısır Çerezi (100g)', kcal:450, portion:'100g ≈ 450 kcal (pakete göre değişir).'},
+  {name:'Eti Gong Pops Mısır Patlağı (100g)', kcal:453, portion:'100g = 453 kcal (Fatsecret Pops). Karbonhidrat 67g, yağ 18g, protein 5.1g.'},
+  {name:'Eti Gong Pops Peynirli Acılı (80g)', kcal:469, portion:'1 paket (80g) = 375 kcal. Migros etiketi: 469 kcal/100g, yağ 20g (doymuş 9.1g), karbonhidrat 68g, şeker 2.8g, lif 2.9g, protein 4.2g, tuz 3.3g.'},
+
+  {name:'Eti Canga (45g)', kcal:527, portion:'1 adet (45g) ≈ 237 kcal (yaklaşık; etiket varyantına göre 500-540 kcal/100g aralığında olabilir).'},
+  {name:'Eti Cin (portakallı bisküvi, 100g)', kcal:471, portion:'100g ≈ 471 kcal (tahmini; paket etiketini baz al).'},
+  {name:'Eti Nero (100g)', kcal:450, portion:'100g ≈ 450 kcal (çeşide göre değişir).'},
+  {name:'Eti Tutku (100g)', kcal:490, portion:'100g ≈ 490 kcal (çeşide göre değişir).'},
+  {name:'Eti Burçak Bisküvi (100g)', kcal:462, portion:'100g ≈ 462 kcal; 4-5 adet (~30g) ≈ 139 kcal (tahmini).'},
+  {name:'Eti Form Kepekli Bisküvi (100g)', kcal:437, portion:'100g ≈ 437 kcal (çeşide göre değişir).'},
 
   // ===== ÜLKER / DİĞER PAKETLİ =====
-  {name:'Ülker Çikolatalı Gofret (36g)', kcal:543, portion:'1 paket (36g) = 196 kcal (Migros etiket). Bazı etiketlerde 552 kcal/100g = 199 kcal'},
-  {name:'Ülker Çikolatalı Gofret (bitter)', kcal:530, portion:'100g = ~530 kcal (çeşide göre değişir)'},
-  {name:'Ülker Çokonat', kcal:540, portion:'1 paket (33g) = ~178 kcal (tahmini/etikete göre değişir)'},
-  {name:'Ülker Dido (karamel)', kcal:520, portion:'1 adet (35g) = ~182 kcal (tahmini)'},
-  {name:'Ülker Albeni', kcal:510, portion:'1 adet (40g) = ~204 kcal (tahmini)'},
-  {name:'Ülker Dankek (kakaolu, paketli kek)', kcal:430, portion:'100g = ~430 kcal (çeşide göre değişir)'},
-  {name:'Ülker Kat Kat Tat', kcal:530, portion:'1 paket (25-28g) = ~135-150 kcal (gramaja göre değişir)'},
-  {name:'Ülker Petibör Bisküvi', kcal:440, portion:'5 adet (~30g) = 132 kcal (tahmini)'},
-  {name:'Bisküvi (kremalı/sandviç, ortalama)', kcal:480, portion:'2 adet (~30g) = 144 kcal'},
+  {name:'Ülker Çikolatalı Gofret (36g)', kcal:543, portion:'1 paket (36g) = 196 kcal. Migros etiketi: 543 kcal/100g, yağ 31g (doymuş 14g), karbonhidrat 58g, şeker 38g, lif 2g, protein 6.5g, tuz 0.2g.'},
+  {name:'Ülker Çikolatalı Gofret (36g, bazı parti etiketleri)', kcal:552, portion:'1 paket (36g) = 199 kcal. Bazı etiketlerde 552 kcal/100g görülebilir; paket üzerindeki değeri esas al.'},
+  {name:'Ülker Çikolatalı Gofret Bitter', kcal:530, portion:'100g ≈ 530 kcal (çeşide göre değişir).'},
+  {name:'Ülker Çokonat (33g)', kcal:540, portion:'1 paket (33g) ≈ 178 kcal (etikete göre değişebilir).'},
+  {name:'Ülker Dido (35g)', kcal:520, portion:'1 adet (35g) ≈ 182 kcal (tahmini; çeşide göre değişir).'},
+  {name:'Ülker Albeni (40g)', kcal:510, portion:'1 adet (40g) ≈ 204 kcal (tahmini; çeşide göre değişir).'},
+  {name:'Ülker Dankek (kakaolu, paket dilim)', kcal:430, portion:'100g ≈ 430 kcal (çeşide göre değişir).'},
+  {name:'Ülker Kat Kat Tat (24g)', kcal:530, portion:'1 paket (24-28g) ≈ 127-148 kcal (gramaja göre değişir).'},
+  {name:'Ülker Petibör Bisküvi (100g)', kcal:440, portion:'100g ≈ 440 kcal; 5 adet (~25g) ≈ 110 kcal.'},
+  {name:'Bisküvi (sade, ortalama)', kcal:430, portion:'100g ≈ 430 kcal (markaya göre değişir).'},
+  {name:'Bisküvi (kremalı/sandviç, ortalama)', kcal:480, portion:'100g ≈ 480 kcal; 2 adet (~30g) ≈ 144 kcal.'},
+
+  // ===== ATIŞTIRMALIK / CİPS / KRAKER / ÇİKOLATA (PAKETLİ, POPÜLER) =====
+  // Paketli ürünlerde etiket/100g baz alınır; gramaj farklıysa kcal = (kcal_100g * gramaj / 100).
+
+  // --- Eti Crax (etiket bazlı) ---
+  {name:'Eti Crax Çubuk Kraker Sade (40g)', kcal:400, portion:'1 paket (40g) = 160 kcal. Etiket: 400 kcal/100g, yağ 6.8g, karbonhidrat 73g, şeker 4.1g, protein 11g, lif 3.7g, tuz 2.8g.'},
+  {name:'Eti Crax Çubuk Kraker Sade (80g)', kcal:400, portion:'1 paket (80g) = 320 kcal (100g = 400 kcal).'},
+  {name:'Eti Crax Peynirli Çubuk Kraker (50g)', kcal:482, portion:'1 paket (50g) = 241 kcal. Etiket: 482 kcal/100g, yağ 20g (doymuş 10g), karbonhidrat 64g, şeker 7g, protein 9.1g, lif 3.7g, tuz 2.0g.'},
+  {name:'Eti Crax Baharatlı Çubuk Kraker (50g)', kcal:472, portion:'1 paket (50g) = 236 kcal. Etiket: 472 kcal/100g, yağ 19g (doymuş 9.1g), karbonhidrat 64g, şeker 6.5g, protein 9.8g, lif 4.2g, tuz 2.53g.'},
+  {name:'Eti Crax Acılı Çubuk Kraker (50g)', kcal:464, portion:'1 paket (50g) = 232 kcal. Etiket: 464 kcal/100g, yağ 18g (doymuş 8.6g), karbonhidrat 63g, şeker 6.8g, protein 9.9g, lif 6.4g, tuz 2.3g.'},
+  {name:'Eti Crax Acılı Çubuk Kraker (80g)', kcal:457, portion:'1 paket (80g) = 366 kcal. Etiket (Migros/Türkiye): 457 kcal/100g, yağ 21.9g, karbonhidrat 57.1g, protein 7.9g, lif 3.4g, tuz 2.7g.'},
+  {name:'Eti Crax Acılı ve Misket Limonlu Çubuk Kraker (50g)', kcal:436, portion:'1 paket (50g) = 218 kcal. Etiket: 436 kcal/100g, yağ 14g (doymuş 6.7g), karbonhidrat 68g, şeker 11g, protein 8.1g, lif 2.8g, tuz 2.9g.'},
+  {name:'Eti Crax Süt Mısır Çubuk Kraker (50g)', kcal:450, portion:'1 paket (50g) ≈ 225 kcal (yaklaşık; varyanta göre 430-470 kcal/100g olabilir).'},
+  {name:'Eti Crax Patlayan Lezzet Peynirli Soğanlı (50g)', kcal:446, portion:'1 paket (50g) = 223 kcal (etiket/kaynak bazlı: 446 kcal/100g).'},
+  {name:'Eti Crax Patlayan Lezzet Acı Baharatlı (50g)', kcal:434, portion:'1 paket (50g) ≈ 217 kcal (Gıda Dedektifi incelemesi: 1 paket 217 kcal, yağ 6.5g, şeker 3.5g, protein 5g, lif 1.9g, tuz 1.25g).'},
+  {name:'Eti Crax Kraker (genel, 100g)', kcal:450, portion:'100g ≈ 450 kcal (çeşide göre değişir; en doğrusu paketin etiketi).'},
+
+  // --- Cips (etiket/marka bazlı, popüler) ---
+  {name:'Ruffles Originals (sade, 100g)', kcal:549, portion:'100g = 549 kcal. Etiket: yağ 34.6g (doymuş 16g), karbonhidrat 51.5g, şeker 0.5g, lif 4g, protein 5.9g, tuz 1.2g.'},
+  {name:'Ruffles Originals Süper Boy (107g)', kcal:549, portion:'1 paket (107g) = 587 kcal (100g = 549 kcal).'},
+  {name:'Ruffles Originals (125g)', kcal:526, portion:'1 paket (125g) = 658 kcal (Migros: 526 kcal/100g; parti/gramaja göre değişebilir).'},
+  {name:'Ruffles Ketçap (100g)', kcal:535, portion:'100g ≈ 535 kcal (varyanta göre ~530-540 kcal/100g).'},
+  {name:'Ruffles Peynir & Soğan (100g)', kcal:535, portion:'100g ≈ 535 kcal (varyanta göre değişir).'},
+  {name:'Lay\'s Klasik Patates Cipsi (100g)', kcal:536, portion:'100g ≈ 536 kcal (klasik patates cipsi ortalaması).'},
+  {name:'Lay\'s Klasik (küçük paket 45g)', kcal:536, portion:'1 paket (45g) ≈ 241 kcal.'},
+  {name:'Lay\'s Fırından Yoğurt & Mevsim Yeşillikleri (96g)', kcal:465, portion:'1 paket (96g) ≈ 446 kcal (fırından serisi klasik cipse göre daha düşük yağlı olabilir).'},
+  {name:'Doritos Nacho Peynir (100g)', kcal:503, portion:'100g = 503 kcal. Etiket (Doritos TR/Fatsecret): yağ 26g, karbonhidrat 57g, şeker 1.8g, lif 3.7g, protein 7.2g, tuz 1.1g.'},
+  {name:'Doritos Nacho (68g paket)', kcal:503, portion:'1 paket (68g) = 342 kcal (100g = 503 kcal).'},
+  {name:'Doritos Nacho (121g paket)', kcal:503, portion:'1 paket (121g) = 609 kcal (100g = 503 kcal).'},
+  {name:'Doritos Taco (100g)', kcal:490, portion:'100g ≈ 490 kcal (çeşide/göre değişir; etiketi kontrol et).'},
+  {name:'Pringles Original (100g)', kcal:514, portion:'100g ≈ 514 kcal (marka beyanına göre değişebilir).'},
+  {name:'Pringles Original (küçük porsiyon 30g)', kcal:514, portion:'30g (yaklaşık 14-15 adet) ≈ 154 kcal.'},
+  {name:'Patos Rolls (100g)', kcal:510, portion:'100g ≈ 510 kcal (çeşide göre değişir).'},
+  {name:'Patos Critos (100g)', kcal:510, portion:'100g ≈ 510 kcal (çeşide göre değişir).'},
+  {name:'Cips (patates, klasik, genel)', kcal:536, portion:'100g ≈ 536 kcal; küçük paket (25-30g) ≈ 134-160 kcal, orta (45-50g) ≈ 240-270 kcal, büyük (100-110g) ≈ 536-590 kcal.'},
+  {name:'Cips (mısır cipsi, genel)', kcal:500, portion:'100g ≈ 500 kcal (markaya göre değişir).'},
+  {name:'Popcorn (mikrodalga, yağlı)', kcal:480, portion:'100g ≈ 480 kcal (hazırlanana/markaya göre değişir).'},
+
+  // --- Çikolata / bar (popüler, yaklaşık/etiket bazlı) ---
+  {name:'Ülker Sütlü Kare Çikolata (70g)', kcal:535, portion:'100g ≈ 535 kcal; 1 kare (~6g) ≈ 32 kcal.'},
+  {name:'Ülker Bitter Kare Çikolata (%60, 70g)', kcal:560, portion:'100g ≈ 560 kcal; 1 kare (~6g) ≈ 34 kcal.'},
+  {name:'Ülker Napoliten (adet)', kcal:540, portion:'1 adet (~4-5g) ≈ 22-27 kcal.'},
+  {name:'Eti Karam Gurme (100g)', kcal:560, portion:'100g ≈ 560 kcal; 1 kare (~8g) ≈ 45 kcal (pakete göre değişir).'},
+  {name:'Tadelle Fındık Dolgulu Sütlü Çikolata (30g)', kcal:563, portion:'1 paket (30g) ≈ 169 kcal (100g ≈ 563 kcal).'},
+  {name:'Ülker Çikolatalı Gofret (klasik 36g) - hızlı', kcal:543, portion:'1 paket (36g) = 196 kcal (etiket bazlı; bkz. detaylı kayıt).'},
+  {name:'Bounty (57g)', kcal:487, portion:'1 paket (57g) = 278 kcal (marka beyanı).'},
+  {name:'Snickers (50g)', kcal:481, portion:'1 bar (50g) = 241 kcal (marka beyanı).'},
+  {name:'Mars (51g)', kcal:449, portion:'1 bar (51g) = 229 kcal (marka beyanı).'},
+  {name:'Twix (50g)', kcal:495, portion:'1 paket (2 parmak, 50g) = 248 kcal.'},
+  {name:'KitKat (41.5g)', kcal:518, portion:'1 paket (41.5g) = 215 kcal.'},
+  {name:'Kinder Bueno (43g)', kcal:572, portion:'1 paket (2 bar, 43g) = 246 kcal.'},
+  {name:'Kinder Chocolate (12.5g çubuk)', kcal:566, portion:'1 çubuk (12.5g) = 71 kcal.'},
+  {name:'Ferrero Rocher (1 adet)', kcal:603, portion:'1 adet (~12.5g) = 75 kcal.'},
+  {name:'Oreo (100g)', kcal:476, portion:'100g ≈ 476 kcal; 2 bisküvi (~22g) ≈ 105 kcal.'},
+  {name:'Biscolata Mood (100g)', kcal:520, portion:'100g ≈ 520 kcal (çeşide göre değişir).'},
+  {name:'Ülker Halley (30g)', kcal:440, portion:'1 adet (~30g) ≈ 132 kcal (yaklaşık).'},
+  {name:'Ülker Biskrem (100g)', kcal:490, portion:'100g ≈ 490 kcal (yaklaşık).'},
+  {name:'Ülker Haylayf (64g)', kcal:420, portion:'1 paket (64g) ≈ 269 kcal (yaklaşık).'},
+  {name:'Eti Cin (tek paket ~25g)', kcal:471, portion:'1 paket (~25g) ≈ 118 kcal (100g ≈ 471 kcal).'},
+  {name:'Eti Nero (tek paket ~20g)', kcal:450, portion:'1 paket (~20g) ≈ 90 kcal (yaklaşık).'},
+  {name:'Hanımeller Mahlepli (100g)', kcal:470, portion:'100g ≈ 470 kcal (etikete göre değişir).'},
+  {name:'Ülker Dankek 8 Kek (55g)', kcal:430, portion:'1 paket (55g) ≈ 237 kcal (yaklaşık).'},
 
   // ===== TATLI / UNLU TATLI =====
   {name:'Sütlaç (ev)', kcal:130, portion:'1 kase (150g) = 195 kcal (tahmini)'},
@@ -1497,9 +1586,16 @@ function renderApp(username, user){
                 <input id="foodName" type="text" placeholder="Örn. Tavuk göğsü, pilav, Donas dürüm..." autocomplete="off">
                 <div class="suggest-list" id="suggestList"></div>
               </div>
-              <div class="field">
-                <label for="foodGrams">Miktar (gram)</label>
-                <input id="foodGrams" type="number" min="1" max="5000" step="1" placeholder="örn. 150">
+              <div class="field" style="max-width:140px;">
+                <label for="foodAmount">Miktar</label>
+                <input id="foodAmount" type="number" min="0.25" max="5000" step="0.25" placeholder="örn. 1">
+              </div>
+              <div class="field" style="max-width:220px;">
+                <label for="foodUnit">Birim</label>
+                <select id="foodUnit">
+                  <option value="g" data-grams="1">Gram (g)</option>
+                  <option value="portion" data-grams="100">Porsiyon (100 g)</option>
+                </select>
               </div>
               <div class="field">
                 <label for="foodMeal">Öğün</label>
@@ -1520,11 +1616,11 @@ function renderApp(username, user){
               <input id="foodKcalManual" type="number" min="0" max="10000" step="1" placeholder="örn. 350">
             </div>
             <div class="calc-preview" id="calcPreview">
-              <span id="calcPreviewText">Bir yemek seç veya yaz, gramaj gir.</span>
+              <span id="calcPreviewText">Bir yemek seç veya yaz, miktar gir.</span>
               <b id="calcPreviewVal"></b>
             </div>
             <button type="button" class="manual-toggle" id="toggleManual">Kaloriyi manuel girmek istiyorum</button>
-            <p class="muted" style="font-size:.78rem;margin:10px 2px 0;line-height:1.6;">Listeden seçersen kalori gramaj üzerinden hesaplanır. Listede yoksa ismi yazıp kaloriyi manuel girebilirsin. Paketli ürünlerde paket gramajını, döner gibi ürünlerde porsiyonunu not olarak düşünebilirsin.</p>
+            <p class="muted" style="font-size:.78rem;margin:10px 2px 0;line-height:1.6;">Listeden seçersen birim yemeğe göre gelir (paket, adet, dilim, porsiyon, bardak, dürüm vb.). İstersen <b>Gram (g)</b> seçebilirsin. Örn: 1 paket, 0.5 paket, 2 dilim. Listede yoksa manuel kalori girebilirsin.</p>
           </form>
         </div>
 
@@ -1580,7 +1676,7 @@ function renderApp(username, user){
       </div>
     </div>
 
-          <div class="footer-note">Kıvam · Verilerin bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir; marka, porsiyon ve yağ/sos miktarına göre değişebilir. <b>Donas</b> gibi bazı zincir ürünlerde resmi kalori tablosu herkese açık yayınlanmadığı için değerler menü gramajı ve benzer döner besin verileriyle <b>tahmini</b> hesaplanmıştır. Paketli ürünlerde (Eti/Ülker vb.) mümkün olduğunca paket/etiket bilgisi baz alınmıştır. Tıbbi tavsiye yerine geçmez.</div>
+          <div class="footer-note">Kıvam · Veriler bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir. <b>Paketli ürünlerde (Eti/Ülker vb.)</b> ürün etiketi/100g beyanı esas alınır. <b>Donas gibi zincir/restoran ürünlerde</b> resmi kcal tablosu açık yayınlanmadığı için değerler menüde yazan et gramajı + bileşen hesabıyla <b>tahmini</b> verilmiştir (lavaş, patates, mayonez/sos, sebze varsayımı; gerçek değer ±%15 değişebilir). Tıbbi tavsiye yerine geçmez.</div>
   </div>
 
   <div class="modal-overlay" id="settingsModal">
@@ -1716,11 +1812,30 @@ function renderApp(username, user){
   bindAppEvents(username, user);
 }
 
+function formatAmount(n){
+  const num = Number(n);
+  if(!Number.isFinite(num)) return '';
+  return (Math.abs(num - Math.round(num)) < 0.0001) ? String(Math.round(num)) : String(Number(num.toFixed(2))).replace(/\.0+$/,'').replace('.', ',');
+}
+function formatNum(n){ return formatAmount(n); }
+function formatEntryAmount(e){
+  if(!e) return null;
+  const amount = e.amount;
+  const unit = e.unit;
+  const grams = e.grams;
+  if(amount && unit && unit !== 'g'){
+    const g = grams ? ` (${formatAmount(grams)} g)` : '';
+    return `${formatAmount(amount)} ${unit}${g}`;
+  }
+  if(grams) return `${formatAmount(grams)} g`;
+  return null;
+}
+
 function mealRowHtml(e){
   const isAI = e && e.source === 'ai';
   const conf = isAI && e.ai && e.ai.confidence ? e.ai.confidence : null;
   const range = isAI && e.ai && e.ai.min_kcal && e.ai.max_kcal ? (' ('+formatKcal(e.ai.min_kcal)+'-'+formatKcal(e.ai.max_kcal)+')') : '';
-  const metaParts = [mealLabel(e.meal), e.grams ? (e.grams + ' g') : null, e.time || null];
+  const metaParts = [mealLabel(e.meal), formatEntryAmount(e), e.time || null];
   if(isAI) metaParts.push('AI tahmini' + (conf ? ', güven: '+conf : '') + range);
   const meta = metaParts.filter(Boolean).join(' · ');
   const safeName = escapeHtml(e.name || '');
@@ -1853,11 +1968,126 @@ function shiftDate(iso, delta){
    =========================== */
 /* selectedFood state is declared at top */
 
+function inferUnits(food){
+  const units = [];
+  const seen = new Set();
+  const add = (label, grams, note) => {
+    if(!label || !grams || grams <= 0 || grams > 5000) return;
+    const key = label.toLowerCase() + '|' + Math.round(grams*10);
+    if(seen.has(key)) return;
+    seen.add(key);
+    units.push({label, grams: Math.round(grams*10)/10, note: note||''});
+  };
+
+  const name = (food && food.name) || '';
+  const portion = (food && food.portion) || '';
+  const text = (portion + ' | ' + name);
+
+  // specific patterns first
+  const patterns = [
+    /(\d+(?:[.,]\d+)?)\s*(paket)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+    /(\d+(?:[.,]\d+)?)\s*(adet|dilim|kare|bar|çubuk|top|parça|lokma|sarma|köfte|falafel| nugget|ceviz içi|badem|hurma|zeytin|küp şeker|pratik|kibrit kutusu|damla)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+    /(\d+(?:[.,]\d+)?)\s*(yemek kaşığı|tatlı kaşığı|çorba kaşığı|su bardağı|çay bardağı|fincan|kepçe|kase|bardak|avuç)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+    /(\d+(?:[.,]\d+)?)\s*(dürüm|porsiyon|tabak|kâse|bowl|sandviç|tost|hamburger|wrap|gözleme|lahmacun|pizza dilimi|dilim pizza|pide|poğaça|simit|baget|ekmek|waffle|pankek)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+    /(\d+(?:[.,]\d+)?)\s*(orta boy|büyük boy|küçük boy|orta|büyük|küçük|tam)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+    /(\d+(?:[.,]\d+)?)\s*(şişe|kutu|kavanoz|poşet)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/ig,
+  ];
+
+  for(const re of patterns){
+    let m;
+    while((m = re.exec(text))){
+      const count = parseFloat(String(m[1]).replace(',', '.'));
+      const label = String(m[2]).trim().toLowerCase();
+      const grams = parseFloat(String(m[3]).replace(',', '.'));
+      if(count > 0 && grams > 0){
+        const per = grams / count;
+        // normalize some labels
+        let nice = label;
+        if(nice === 'durum') nice = 'dürüm';
+        if(nice === 'kâse') nice = 'kase';
+        add(nice, per);
+      }
+    }
+  }
+
+  // If portion gives a single "1 dürüm (~393g)" style but label not captured by generic groups
+  const generic = /1\s*(dürüm|porsiyon|adet|paket|dilim|bardak|kase|tabak|şişe|kutu|sandviç|tost|kutu kutu|bar)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)\)/i;
+  const gm = portion.match(generic);
+  if(gm){ add(gm[1].toLowerCase(), parseFloat(gm[2].replace(',','.'))); }
+
+  // Common name-based fallbacks
+  const lname = name.toLocaleLowerCase('tr');
+  const lportion = portion.toLocaleLowerCase('tr');
+  const has = (s) => lname.includes(s) || lportion.includes(s);
+
+  // Donas durum/durum special cases: use grams from portion total if present
+  if(has('dürüm') && !units.some(u=>u.label==='dürüm')){
+    const m = portion.match(/1\s*dürüm\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    if(m) add('dürüm', parseFloat(m[1].replace(',','.')));
+  }
+  if((has('porsiyon') || has('pilav üstü') || has('servis')) && !units.some(u=>u.label==='porsiyon')){
+    const m = portion.match(/1\s*porsiyon\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    if(m) add('porsiyon', parseFloat(m[1].replace(',','.')));
+  }
+  // eggs / common countables
+  if(has('yumurta') && !units.some(u=>u.label==='adet')){
+    if(has('büyük')) add('adet', 63);
+    else if(has('küçük')) add('adet', 45);
+    else add('adet', 55);
+  }
+  if((lname.includes('dilim ekmek') || lname.includes('ekmek (dilim') || lname === 'tam buğday ekmek' || lname === 'beyaz ekmek' || lname === 'kepek ekmeği' || lname === 'çavdar ekmeği') && !units.some(u=>u.label==='dilim')){
+    const m = portion.match(/1\s*dilim\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    if(m) add('dilim', parseFloat(m[1].replace(',','.')));
+    else add('dilim', 28);
+  }
+  if((has('lavaş') || has('tortilla')) && !units.some(u=>u.label==='adet')){
+    const m = portion.match(/1\s*(?:adet|büyük lavaş)\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    if(m) add('adet', parseFloat(m[1].replace(',','.')));
+  }
+  if(has('simit') && !units.some(u=>u.label==='adet')) add('adet', 100);
+  if(has('poğaça') && !units.some(u=>u.label==='adet')) add('adet', 90);
+  if(has('gözleme') && !units.some(u=>u.label==='porsiyon')) add('porsiyon', 180);
+  if(has('lahmacun') && !units.some(u=>u.label==='adet')) add('adet', 120);
+  if(has('pizza') && !units.some(u=>u.label==='dilim')){
+    const m = portion.match(/1\s*dilim\s*\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    add('dilim', m ? parseFloat(m[1].replace(',','.')) : 120);
+  }
+
+  // Packet size in name like (50g)
+  if(!units.some(u=>u.label==='paket')){
+    const nm = name.match(/\((?:~\s*)?(\d+(?:[.,]\d+)?)\s*g\)/i);
+    if(nm && (has('paket') || lname.includes('crax') || lname.includes('gong') || lname.includes('browni') || lname.includes('gofret') || lname.includes('cips') || lname.includes('doritos') || lname.includes('ruffles') || lname.includes('lays') || lname.includes('pringles') || lname.includes('tadelle') || lname.includes('snickers') || lname.includes('mars') || lname.includes('twix') || lname.includes('kitkat') || lname.includes('bounty') || lname.includes('oreo') || lname.includes('biskrem') || lname.includes('halley'))){
+      add('paket', parseFloat(nm[1].replace(',','.')));
+    }
+  }
+
+  // If portion contains "100g = ..." and no practical unit found, add porsiyon 100g
+  if(!units.length){
+    add('porsiyon', 100);
+  }
+
+  // sort by usefulness (paket/adet/durum/porsiyon first)
+  const order = ['paket','adet','dürüm','porsiyon','dilim','kase','bardak','su bardağı','çay bardağı','yemek kaşığı','tatlı kaşığı','bar','kare','tabak','şişe','kutu'];
+  units.sort((a,b)=>{
+    const ia = order.indexOf(a.label); const ib = order.indexOf(b.label);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.grams - b.grams;
+  });
+
+  return units;
+}
+
+function unitLabelFor(unit, amount){
+  const n = Number(amount);
+  const num = (Math.abs(n - Math.round(n)) < 0.0001) ? String(Math.round(n)) : String(Number(n.toFixed(2))).replace('.', ',');
+  return `${num} ${unit}`;
+}
+
 function setupAddForm(username, user){
   selectedFood = null;
   state.suggestIndex = -1;
   const nameInput = document.getElementById('foodName');
-  const gramsInput = document.getElementById('foodGrams');
+  const amountInput = document.getElementById('foodAmount');
+  const unitSelect = document.getElementById('foodUnit');
   const mealInput = document.getElementById('foodMeal');
   const manualWrap = document.getElementById('manualKcalWrap');
   const manualKcal = document.getElementById('foodKcalManual');
@@ -1867,13 +2097,73 @@ function setupAddForm(username, user){
   const previewVal = document.getElementById('calcPreviewVal');
   const form = document.getElementById('addForm');
 
+  function getSelectedUnit(){
+    const opt = unitSelect.options[unitSelect.selectedIndex];
+    const gramsPerUnit = parseFloat(opt?.getAttribute('data-grams') || '1') || 1;
+    const label = opt?.getAttribute('data-label') || (unitSelect.value === 'g' ? 'g' : opt?.textContent || 'birim');
+    return { value: unitSelect.value, gramsPerUnit, label };
+  }
+
+  function setUnitOptions(food){
+    const prev = unitSelect.value;
+    const prevLabel = unitSelect.options[unitSelect.selectedIndex]?.getAttribute('data-label') || '';
+    unitSelect.innerHTML = '';
+    const addOpt = (value, label, grams, note, selected) => {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = note ? `${label} (${formatNum(grams)} g)` : (value === 'g' ? label : `${label} (${formatNum(grams)} g)`);
+      opt.setAttribute('data-grams', String(grams));
+      opt.setAttribute('data-label', label);
+      if(selected) opt.selected = true;
+      unitSelect.appendChild(opt);
+    };
+
+    addOpt('g', 'Gram (g)', 1, false, false);
+
+    const inferred = food ? inferUnits(food) : [{label:'porsiyon', grams:100}];
+    inferred.forEach((u, idx) => {
+      const value = `u_${idx}_${u.label.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9]+/g,'_')}`;
+      addOpt(value, u.label.charAt(0).toLocaleUpperCase('tr') + u.label.slice(1), u.grams, false, false);
+    });
+
+    // try to restore previous selection
+    let restored = false;
+    if(prev){
+      for(const opt of unitSelect.options){
+        if(opt.value === prev || opt.getAttribute('data-label') === prevLabel){ opt.selected = true; restored = true; break; }
+      }
+    }
+    // if food selected and we didn't restore, pick first non-gram unit
+    if(food && !restored){
+      if(unitSelect.options.length > 1) unitSelect.options[1].selected = true;
+      else unitSelect.options[0].selected = true;
+      // sensible default amount
+      if(!amountInput.value || Number(amountInput.value) === 100) amountInput.value = 1;
+    } else if(!food && !restored){
+      unitSelect.value = 'g';
+      if(!amountInput.value) amountInput.value = 100;
+    }
+  }
+
+  function calcGrams(){
+    const amount = parseFloat(amountInput.value);
+    if(!amount || amount <= 0) return 0;
+    const {gramsPerUnit} = getSelectedUnit();
+    return amount * gramsPerUnit;
+  }
+
   function updatePreview(){
-    const grams = parseFloat(gramsInput.value);
+    const amount = parseFloat(amountInput.value);
+    const grams = calcGrams();
     const name = nameInput.value.trim();
+    const {label: unitLabel, gramsPerUnit, value: unitValue} = getSelectedUnit();
+    const unitText = unitValue === 'g' ? 'g' : unitLabel;
+
     if(state.manualKcal){
       const kcal = parseFloat(manualKcal.value);
       if(name && kcal>0){
-        previewText.textContent = `${name}${grams? ' · '+grams+' g':''} için manuel kalori.`;
+        const amountText = (amount>0) ? (unitValue === 'g' ? `${formatNum(amount)} g` : `${formatNum(amount)} ${unitText} (${formatNum(grams)} g)`) : '';
+        previewText.textContent = `${name}${amountText ? ' · ' + amountText : ''} için manuel kalori.`;
         previewVal.textContent = formatKcal(kcal) + ' kcal';
       } else {
         previewText.textContent = 'Yemek adı ve kaloriyi gir.';
@@ -1881,18 +2171,23 @@ function setupAddForm(username, user){
       }
       return;
     }
+
     if(selectedFood && grams > 0){
       const kcal = Math.round(selectedFood.kcal * grams / 100);
-      previewText.textContent = `${selectedFood.name} · ${grams} g (100g = ${selectedFood.kcal} kcal)`;
+      const amountText = unitValue === 'g'
+        ? `${formatNum(amount)} g`
+        : `${formatNum(amount)} ${unitText} (${formatNum(grams)} g)`;
+      previewText.textContent = `${selectedFood.name} · ${amountText} · 100g = ${selectedFood.kcal} kcal`;
       previewVal.textContent = formatKcal(kcal) + ' kcal';
     } else if(selectedFood){
-      previewText.textContent = `${selectedFood.name} seçildi. Gramaj gir. (100g = ${selectedFood.kcal} kcal)`;
+      const hint = unitValue === 'g' ? 'Gramaj gir.' : 'Miktar gir.';
+      previewText.textContent = `${selectedFood.name} seçildi. ${hint} (100g = ${selectedFood.kcal} kcal)`;
       previewVal.textContent = '';
     } else if(name && grams>0){
       previewText.textContent = 'Bu yemek listede yok. Kaloriyi manuel girebilir veya listeden bir yemek seçebilirsin.';
       previewVal.textContent = '';
     } else {
-      previewText.textContent = 'Bir yemek seç veya yaz, gramaj gir.';
+      previewText.textContent = 'Bir yemek seç veya yaz, miktar gir.';
       previewVal.textContent = '';
     }
   }
@@ -1927,22 +2222,49 @@ function setupAddForm(username, user){
     nameInput.value = f.name;
     suggestList.classList.remove('show');
     state.suggestIndex = -1;
-    // default grams if empty
-    if(!gramsInput.value) gramsInput.value = 100;
+    setUnitOptions(f);
+    // Prefer a food-specific unit (paket/adet/durum/porsiyon...) over gram when available.
+    const opts = [...unitSelect.options];
+    const nonGram = opts.find(o => o.value !== 'g');
+    if(nonGram){
+      nonGram.selected = true;
+      amountInput.value = 1;
+    } else {
+      unitSelect.value = 'g';
+      if(!amountInput.value) amountInput.value = 100;
+    }
     updatePreview();
-    gramsInput.focus();
+    amountInput.focus();
+    amountInput.select?.();
   }
 
   nameInput.addEventListener('input', ()=>{
-    // if user edits after selecting, clear selection unless exact match
     const v = nameInput.value.trim();
-    if(!selectedFood || selectedFood.name !== v) selectedFood = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr')) || null;
+    if(!selectedFood || selectedFood.name !== v) {
+      const exact = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr')) || null;
+      if(exact){
+        // don't auto-switch units while typing partial; but exact match is ok
+        // keep it simple: only set selectedFood when picked or exact on blur/enter
+      }
+      if(selectedFood && selectedFood.name !== v){
+        selectedFood = null;
+        setUnitOptions(null);
+      }
+    }
     state.suggestIndex = -1;
     showSuggestions();
     updatePreview();
   });
   nameInput.addEventListener('focus', showSuggestions);
-  nameInput.addEventListener('blur', ()=>{ setTimeout(()=>suggestList.classList.remove('show'), 150); });
+  nameInput.addEventListener('blur', ()=>{
+    setTimeout(()=>suggestList.classList.remove('show'), 150);
+    // exact match on blur
+    const v = nameInput.value.trim();
+    if(!selectedFood && v){
+      const exact = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr'));
+      if(exact) pickFood(exact.name);
+    }
+  });
   nameInput.addEventListener('keydown', (e)=>{
     const items = suggestList.querySelectorAll('.suggest-item[data-name]');
     if(!items.length) return;
@@ -1953,7 +2275,20 @@ function setupAddForm(username, user){
     } else if(e.key === 'Escape'){ suggestList.classList.remove('show'); }
   });
 
-  gramsInput.addEventListener('input', updatePreview);
+  amountInput.addEventListener('input', updatePreview);
+  amountInput.addEventListener('change', updatePreview);
+  unitSelect.addEventListener('change', ()=>{
+    const unit = getSelectedUnit();
+    // when switching to gram, offer a sensible value
+    if(unit.value === 'g' && (!amountInput.value || Number(amountInput.value) <= 10)) {
+      // keep value; user may want 1g? unlikely but don't be annoying
+    }
+    // when switching to unit, default to 1 if empty or looks like grams
+    if(unit.value !== 'g' && (amountInput.value === '' || Number(amountInput.value) === 100)) {
+      amountInput.value = 1;
+    }
+    updatePreview();
+  });
   manualKcal.addEventListener('input', updatePreview);
 
   toggleManual.onclick = ()=>{
@@ -1966,8 +2301,10 @@ function setupAddForm(username, user){
   form.onsubmit = (e)=>{
     e.preventDefault();
     const name = nameInput.value.trim();
-    const grams = parseFloat(gramsInput.value) || 0;
+    const amount = parseFloat(amountInput.value) || 0;
+    const grams = calcGrams();
     const meal = mealInput.value || 'lunch';
+    const unit = getSelectedUnit();
     let kcal = 0;
     let kcalPer100 = null;
 
@@ -1977,21 +2314,19 @@ function setupAddForm(username, user){
       kcalPer100 = selectedFood.kcal;
       kcal = Math.round(selectedFood.kcal * grams / 100);
     } else if(selectedFood && !grams){
-      // if no grams but food selected, treat as 100g
       kcalPer100 = selectedFood.kcal;
       kcal = Math.round(selectedFood.kcal);
+      // treat as 100g
     } else {
-      // try exact match
       const f = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
-      if(f && grams>0){ kcalPer100=f.kcal; kcal = Math.round(f.kcal * grams / 100); }
-      else if(f){ kcalPer100=f.kcal; kcal = Math.round(f.kcal); }
+      if(f && grams>0){ kcalPer100=f.kcal; kcal = Math.round(f.kcal * grams / 100); selectedFood = f; }
+      else if(f){ kcalPer100=f.kcal; kcal = Math.round(f.kcal); selectedFood = f; }
     }
 
     if(!name){ alert('Lütfen yemek adını yaz.'); nameInput.focus(); return; }
     if(kcal <= 0){
-      // prompt manual
       if(!state.manualKcal){
-        alert('Kalori hesaplanamadı. Listeden bir yemek seçip gramaj girebilir veya "Kaloriyi manuel girmek istiyorum" seçeneğini kullanabilirsin.');
+        alert('Kalori hesaplanamadı. Listeden bir yemek seçip miktar girebilir veya "Kaloriyi manuel girmek istiyorum" seçeneğini kullanabilirsin.');
         return;
       }
       alert('Lütfen geçerli bir kalori değeri gir.');
@@ -2004,7 +2339,9 @@ function setupAddForm(username, user){
       id: uid(),
       date: state.selectedDate,
       name,
-      grams: grams > 0 ? grams : null,
+      grams: grams > 0 ? Math.round(grams * 10) / 10 : null,
+      amount: amount > 0 ? amount : null,
+      unit: unit.value === 'g' ? 'g' : unit.label,
       kcal,
       kcalPer100,
       meal,
@@ -2017,13 +2354,13 @@ function setupAddForm(username, user){
     // reset form (keep meal)
     selectedFood = null;
     nameInput.value = '';
-    gramsInput.value = '';
+    amountInput.value = '';
     manualKcal.value = '';
     state.suggestIndex = -1;
+    setUnitOptions(null);
     suggestList.classList.remove('show');
     updatePreview();
     render();
-    // focus back to name after render
     setTimeout(()=>{ const n=document.getElementById('foodName'); if(n) n.focus(); }, 50);
   };
 
@@ -2034,6 +2371,8 @@ function setupAddForm(username, user){
   else if(h < 22) mealInput.value = 'dinner';
   else mealInput.value = 'snack';
 
+  setUnitOptions(null);
+  amountInput.value = 100;
   updatePreview();
 }
 
