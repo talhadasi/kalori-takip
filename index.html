@@ -235,6 +235,48 @@ button{cursor:pointer}
 .hidden{display:none !important}
 .footer-note{text-align:center;color:#8A9890;font-size:.78rem;margin-top:28px;padding:10px}
 
+/* Quick picks / custom foods */
+.quick-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qp{border:1px solid var(--line);background:#fff;color:var(--ink2);padding:7px 10px;border-radius:999px;font-size:.76rem;font-weight:700;cursor:pointer;max-width:100%}
+.qp:hover{border-color:#C9D8CD;background:#F7FAF7}
+.qp .k{color:var(--muted);font-weight:700;margin-left:4px}
+.qp-star{border:1px solid #F0D9A8;background:#FFF9EA;color:#8A5A12}
+.qp-recent{background:#FAFCFA}
+.qp-empty{font-size:.78rem;color:var(--muted);padding:4px 0}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.link-btn{background:none;border:0;color:var(--acc);font-weight:800;font-size:.8rem;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:#1F4D34}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:.75rem;font-weight:700;cursor:pointer;color:var(--ink2)}
+.mini-btn:hover{border-color:#C9D8CD;background:#F7FAF7}
+.mini-btn.fav-on{background:#FFF8E6;border-color:#F0D9A8;color:#8A5A12}
+.meal-actions{display:flex;align-items:center;gap:4px;margin-left:4px}
+.meal-fav{width:30px;height:30px;border:0;background:transparent;color:#C2A45A;cursor:pointer;border-radius:8px;font-size:1rem;line-height:1}
+.meal-fav:hover{background:#FFF8E6}
+
+/* Weight */
+.weight-form{display:grid;grid-template-columns:1fr 120px auto;gap:10px;align-items:end;margin-top:12px}
+@media (max-width:560px){.weight-form{grid-template-columns:1fr 1fr;}.weight-form .btn{grid-column:1/-1}}
+.weight-form .field{margin:0}
+.weight-form label{display:block;font-size:.8rem;font-weight:700;color:#44554C;margin-bottom:6px}
+.weight-form input{width:100%;padding:11px 12px;border:1px solid #D9E3DB;border-radius:12px;background:#FCFDFC;color:var(--ink);outline:none;font-size:.92rem}
+.weight-form input:focus{border-color:#9FC3A8;box-shadow:0 0 0 4px rgba(47,107,74,.07)}
+.weight-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.wstat{background:#FAFCFA;border:1px solid #EDF1EE;border-radius:12px;padding:10px;text-align:center}
+.wstat .v{display:block;font-weight:800;font-size:1rem;color:var(--ink)}
+.wstat .k{display:block;font-size:.68rem;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.weight-chart{margin-top:14px;background:#FAFCFA;border:1px solid #EDF1EE;border-radius:14px;padding:12px}
+.weight-chart svg{width:100%;height:180px;display:block}
+.weight-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.72rem;color:var(--muted)}
+.wdot{display:inline-block;width:10px;height:10px;border-radius:999px;vertical-align:middle;margin-right:5px}
+.weight-list{margin-top:12px;display:flex;flex-direction:column;gap:0}
+.weight-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #EDF1EE;font-size:.84rem}
+.weight-row:last-child{border-bottom:0}
+.weight-row .d{color:var(--muted)}
+.weight-row .w{font-weight:800;color:var(--ink)}
+.weight-row .del{border:0;background:none;color:#A0A8A3;cursor:pointer;padding:4px 6px;border-radius:6px}
+.weight-row .del:hover{background:#FBEAE7;color:var(--warm)}
+
+
 /* Theme cards / settings */
 .theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:800px){.theme-grid{grid-template-columns:repeat(2,1fr)}}
@@ -876,11 +918,64 @@ function calcTarget(p){
 }
 
 function ensureUserShape(user){
-  if(!user) return { name:'', passHash:'', createdAt:new Date().toISOString(), profile:null, entries:[] };
+  if(!user) return { name:'', passHash:'', createdAt:new Date().toISOString(), profile:null, entries:[], customFoods:[], favorites:[], weightLog:[] };
   if(!Array.isArray(user.entries)) user.entries = [];
+  if(!Array.isArray(user.customFoods)) user.customFoods = [];
+  if(!Array.isArray(user.favorites)) user.favorites = [];
+  if(!Array.isArray(user.weightLog)) user.weightLog = [];
   if(!user.profile) user.profile = null;
   if(!user.createdAt) user.createdAt = new Date().toISOString();
   return user;
+}
+function getAllFoods(user){
+  const custom = (user && Array.isArray(user.customFoods)) ? user.customFoods.map(f=>({
+    ...f,
+    _custom:true,
+    kcal: Number(f.kcal)||0,
+    name: String(f.name||'').trim(),
+    portion: f.portion || (f.note||'Özel yiyecek'),
+    units: Array.isArray(f.units) ? f.units.filter(u=>u && u.label && Number(u.grams)>0).map(u=>({label:String(u.label), grams:Number(u.grams)})) : []
+  })).filter(f=>f.name && f.kcal>0) : [];
+  const names = new Set();
+  const out = [];
+  for(const f of [...custom, ...FOOD_DB]){
+    const key = (f.name||'').toLocaleLowerCase('tr');
+    if(!key || names.has(key)) continue;
+    names.add(key); out.push(f);
+  }
+  return out;
+}
+function findFoodByName(user, name){
+  const n = String(name||'').trim().toLocaleLowerCase('tr');
+  if(!n) return null;
+  return getAllFoods(user).find(f=>String(f.name||'').trim().toLocaleLowerCase('tr')===n) || null;
+}
+function getRecentFoods(user, limit=6){
+  const out = []; const seen = new Set();
+  const entries = (user.entries||[]).slice().sort((a,b)=> (b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||''));
+  for(const e of entries){
+    const key = String(e.name||'').trim().toLocaleLowerCase('tr');
+    if(!key || seen.has(key)) continue;
+    const food = findFoodByName(user, e.name);
+    if(food){ seen.add(key); out.push(food); }
+    if(out.length>=limit) break;
+  }
+  return out;
+}
+function isFavorite(user, name){
+  const n = String(name||'').trim().toLocaleLowerCase('tr');
+  return (user.favorites||[]).some(x=>String(x).trim().toLocaleLowerCase('tr')===n);
+}
+function toggleFavorite(user, name){
+  const n = String(name||'').trim();
+  if(!n) return false;
+  const key = n.toLocaleLowerCase('tr');
+  user.favorites = Array.isArray(user.favorites)? user.favorites : [];
+  const idx = user.favorites.findIndex(x=>String(x).trim().toLocaleLowerCase('tr')===key);
+  if(idx>=0){ user.favorites.splice(idx,1); return false; }
+  user.favorites.unshift(n);
+  user.favorites = user.favorites.slice(0,40);
+  return true;
 }
 function getCtx(){
   const sess = getSession();
@@ -1585,7 +1680,7 @@ function renderApp(username, user){
 
       <div class="main-stack" style="display:flex;flex-direction:column;gap:18px;">
                 <div class="card card-pad">
-          <p class="card-title">Yemek ekle <span class="subtle">Listeden seç veya manuel gir</span></p>
+          <p class="card-title">Yemek ekle <span class="subtle">Listeden seç, favorini kullan veya kendi ürününü ekle</span></p>
           <form id="addForm" novalidate>
             <div class="add-grid">
               <div class="field food-suggest">
@@ -1610,24 +1705,49 @@ function renderApp(username, user){
                   <option value="breakfast">Kahvaltı</option>
                   <option value="lunch">Öğle</option>
                   <option value="dinner">Akşam</option>
-                  <option value="snack">Atıştırmalık</option>
+                  <option value="snack">Ara öğün</option>
                 </select>
               </div>
-              <div class="field" style="min-width:120px;">
-                <label>&nbsp;</label>
-                <button class="btn btn-primary" type="submit" style="width:100%;">Ekle</button>
+              <div class="field" style="max-width:170px;">
+                <label for="foodTime">Saat (opsiyonel)</label>
+                <input id="foodTime" type="time">
+              </div>
+              <div class="field" style="max-width:170px;">
+                <label for="foodKcal">Kalori (kcal)</label>
+                <input id="foodKcal" type="number" min="0" max="5000" step="1" placeholder="otomatik">
               </div>
             </div>
-            <div id="manualKcalWrap" class="field hidden" style="margin-top:10px;max-width:240px;">
-              <label for="foodKcalManual">Kalori (kcal) — manuel</label>
-              <input id="foodKcalManual" type="number" min="0" max="10000" step="1" placeholder="örn. 350">
+            <div class="hint" id="foodHint">Listeden yemek seçince kalori otomatik gelir. Miktar/birim seçebilirsin (adet, paket, gram...).</div>
+            <div class="row-actions">
+              <button type="button" class="link-btn" id="openCustomFoodBtn">+ Kendi ürününü/yemeğini ekle</button>
+              <span class="small" style="margin:0;">Etiket değerini birebir kaydet.</span>
             </div>
-            <div class="calc-preview" id="calcPreview">
-              <span id="calcPreviewText">Bir yemek seç veya yaz, miktar gir.</span>
-              <b id="calcPreviewVal"></b>
+            <div style="margin-top:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="small" style="font-weight:800;color:#5B6A62;">Favoriler</div>
+                <span class="small">Tek tıkla forma doldurur</span>
+              </div>
+              <div class="quick-picks" id="favPicks">
+                ${(user.favorites||[]).map(name => {
+                  const f = findFoodByName(user, name);
+                  if(!f) return '';
+                  return `<button type="button" class="qp qp-star" data-pick="${escapeHtml(f.name)}" title="${escapeHtml(f.portion||'')}">★ ${escapeHtml(f.name)}<span class="k">${formatKcal(f.kcal)}</span></button>`;
+                }).join('') || '<div class="qp-empty">Henüz favorin yok. Günlükteki bir kaydın yanındaki ☆ ile ekleyebilirsin.</div>'}
+              </div>
             </div>
-            <button type="button" class="manual-toggle" id="toggleManual">Kaloriyi manuel girmek istiyorum</button>
-            <p class="muted" style="font-size:.78rem;margin:10px 2px 0;line-height:1.6;">Listeden seçersen birim yemeğe göre gelir (paket, adet, dilim, porsiyon, bardak, dürüm vb.). İstersen <b>Gram (g)</b> seçebilirsin. Örn: 1 paket, 0.5 paket, 2 dilim. Listede yoksa manuel kalori girebilirsin.</p>
+            <div style="margin-top:12px;">
+              <div class="small" style="font-weight:800;color:#5B6A62;">Son kullanılanlar</div>
+              <div class="quick-picks" id="recentPicks">
+                ${getRecentFoods(user, 8).map(f => `
+                  <button type="button" class="qp qp-recent" data-pick="${escapeHtml(f.name)}" title="${escapeHtml(f.portion||'')}">${escapeHtml(f.name)}<span class="k">${formatKcal(f.kcal)}</span></button>
+                `).join('') || '<div class="qp-empty">Henüz kayıt yok. Eklediğin yemekler burada görünecek.</div>'}
+              </div>
+            </div>
+            <div class="error" id="addError"></div>
+            <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn" type="submit">+ Günlüğe ekle</button>
+              <span class="small">İpucu: "100g" yazarsan gram otomatik algılanır.</span>
+            </div>
           </form>
         </div>
 
@@ -1646,7 +1766,7 @@ function renderApp(username, user){
               <div class="empty-state">
                 <div class="illus">🍃</div>
                 <p>Bu gün için henüz kayıt yok.<br>Yediğin bir şeyi ekleyerek başla.</p>
-              </div>` : entries.map(e => mealRowHtml(e)).join('')}
+              </div>` : entries.map(e => mealRowHtml(e, isFavorite(user, e.name))).join('')}
           </div>
 
           <div class="day-total">
@@ -1682,6 +1802,67 @@ function renderApp(username, user){
         </div>
       </div>
     </div>
+
+          
+        <div class="card card-pad" style="margin-top:18px;">
+          <p class="card-title">Kilo takibi <span class="subtle">Günlük giriş ve hedefe gidiş</span></p>
+          <div class="weight-form">
+            <div class="field">
+              <label for="weightDate">Tarih</label>
+              <input id="weightDate" type="date" value="${state.selectedDate}">
+            </div>
+            <div class="field">
+              <label for="weightValue">Kilo (kg)</label>
+              <input id="weightValue" type="number" min="20" max="400" step="0.1" placeholder="örn. 82.4" value="${(() => { const w=(user.weightLog||[]).find(x=>x.date===state.selectedDate); return w ? w.weight : ''; })()}">
+            </div>
+            <button class="btn" type="button" id="saveWeightBtn">Kaydet</button>
+          </div>
+          <div class="error" id="weightError"></div>
+          ${(() => {
+            const log = (user.weightLog||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+            const last = log.length ? log[log.length-1] : null;
+            const prev = log.length > 1 ? log[log.length-2] : null;
+            const first = log.length ? log[0] : null;
+            const targetW = Number(p.targetWeight) || null;
+            const delta = (last && prev) ? (last.weight - prev.weight) : null;
+            const totalDelta = (last && first && log.length>1) ? (last.weight - first.weight) : null;
+            const toTarget = (last && targetW) ? (last.weight - targetW) : null;
+            const fmtD = (n) => (n>0?'+':'') + formatAmount(n);
+            const stats = `
+              <div class="weight-stats">
+                <div class="wstat"><span class="v">${last ? formatAmount(last.weight)+' kg' : '-'}</span><span class="k">Son kilo</span></div>
+                <div class="wstat"><span class="v">${targetW ? formatAmount(targetW)+' kg' : '-'}</span><span class="k">Hedef kilo</span></div>
+                <div class="wstat"><span class="v">${toTarget!=null ? (Math.abs(toTarget) < 0.05 ? 'Hedefte 🎯' : fmtD(toTarget)+' kg') : '-'}</span><span class="k">Hedefe fark</span></div>
+              </div>`;
+            let chart = '';
+            const points = log.slice(-30);
+            if(points.length >= 1){
+              const vals = points.map(x=>Number(x.weight)).filter(Number.isFinite);
+              const allVals = vals.slice();
+              if(targetW) allVals.push(targetW);
+              let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+              if(minV === maxV){ minV -= 1; maxV += 1; }
+              const pad = Math.max(0.6, (maxV-minV)*0.15);
+              minV -= pad; maxV += pad;
+              const W=700,H=180,pl=42,pr=14,pt=14,pb=28;
+              const xFor = (i)=> pl + (points.length===1 ? (W-pl-pr)/2 : (i*(W-pl-pr)/(points.length-1)));
+              const yFor = (v)=> pt + (maxV - v) * (H-pt-pb) / (maxV-minV || 1);
+              const pathD = points.map((pt2,i)=> `${i===0?'M':'L'} ${xFor(i).toFixed(1)} ${yFor(pt2.weight).toFixed(1)}`).join(' ');
+              const areaD = pathD + ` L ${xFor(points.length-1).toFixed(1)} ${(H-pb).toFixed(1)} L ${xFor(0).toFixed(1)} ${(H-pb).toFixed(1)} Z`;
+              const dots = points.map((pt2,i)=> `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(pt2.weight).toFixed(1)}" r="3.2" fill="var(--acc)" />`).join('');
+              const yLabels = [minV+pad*0.2, (minV+maxV)/2, maxV-pad*0.2].map(v=>{ const y=yFor(v); return `<text x="${pl-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10" fill="#8A9890">${formatAmount(v)}</text><line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="#EDF1EE" stroke-dasharray="4 4"/>`; }).join('');
+              const xIdxs = [...new Set([0, Math.floor((points.length-1)/2), points.length-1])];
+              const xLabels = xIdxs.map(i=>{ const d = points[i].date.slice(5).replace('-','/'); return `<text x="${xFor(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#8A9890">${d}</text>`; }).join('');
+              const targetLine = targetW ? (()=>{ const y=yFor(targetW); return `<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="#D4A24E" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${W-pr}" y="${Math.max(12,(y-5)).toFixed(1)}" text-anchor="end" font-size="10" fill="#B07D2E">Hedef ${formatAmount(targetW)}</text>`; })() : '';
+              chart = `<div class="weight-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Kilo grafiği">${yLabels}${targetLine}<path d="${areaD}" fill="rgba(47,107,74,.08)"></path><path d="${pathD}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>${dots}${xLabels}</svg><div class="weight-legend"><span><span class="wdot" style="background:var(--acc)"></span>Kilo</span>${targetW ? '<span><span class="wdot" style="background:#D4A24E"></span>Hedef</span>' : ''}${totalDelta!=null ? `<span>Toplam: <b style="color:var(--ink)">${fmtD(totalDelta)} kg</b></span>` : ''}${delta!=null ? `<span>Son değişim: <b style="color:var(--ink)">${fmtD(delta)} kg</b></span>` : ''}</div></div>`;
+            } else {
+              chart = `<div class="empty" style="margin-top:12px;"><div class="empty-icon">⚖️</div><p class="empty-title">Henüz kilo kaydı yok</p><p class="empty-text">Bugünkü kilonu girince burada hedefe gidiş grafiğin görünecek.</p></div>`;
+            }
+            const recent = log.slice().reverse().slice(0,7);
+            const list = recent.length ? `<div class="weight-list">${recent.map(r => `<div class="weight-row"><span class="d">${escapeHtml(shortDate(r.date))}</span><span class="w">${formatAmount(r.weight)} kg</span><button class="del" type="button" data-del-weight="${escapeHtml(r.date)}" aria-label="Sil" title="Sil">✕</button></div>`).join('')}</div>` : '';
+            return stats + chart + list;
+          })()}
+        </div>
 
           <div class="footer-note">Kıvam · Veriler bu tarayıcıda saklanır (localStorage). Kalori değerleri yaklaşık değerlerdir. <b>Paketli ürünlerde (Eti/Ülker vb.)</b> ürün etiketi/100g beyanı esas alınır. <b>Donas gibi zincir/restoran ürünlerde</b> resmi kcal tablosu açık yayınlanmadığı için değerler menüde yazan et gramajı + bileşen hesabıyla <b>tahmini</b> verilmiştir (lavaş, patates, mayonez/sos, sebze varsayımı; gerçek değer ±%15 değişebilir). Tıbbi tavsiye yerine geçmez.</div>
   </div>
@@ -1745,6 +1926,52 @@ function renderApp(username, user){
     </div>
   </div>
 
+
+  <div class="modal-overlay" id="customFoodModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Kendi yiyeceğini ekle" style="max-width:760px;">
+      <div class="modal-head">
+        <div>
+          <h3>Kendi ürününü / yemeğini ekle</h3>
+          <p>Paket etiketi veya kendi tarifin için değer kaydet. Kaydedince listede görünür.</p>
+        </div>
+        <button class="icon-btn" id="closeCustomFoodModal" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="field" style="grid-column:1/-1;">
+            <label for="cfName">Ürün / yemek adı *</label>
+            <input id="cfName" type="text" placeholder="Örn. Eti Browni Gold (paket)" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="cfKcal100">Kalori (100 g için) *</label>
+            <input id="cfKcal100" type="number" min="1" max="1200" step="0.1" placeholder="örn. 520">
+          </div>
+          <div class="field">
+            <label for="cfPortionGrams">1 porsiyon/paket gramı (opsiyonel)</label>
+            <input id="cfPortionGrams" type="number" min="1" max="5000" step="0.1" placeholder="örn. 45">
+          </div>
+          <div class="field">
+            <label for="cfPortionLabel">Porsiyon adı</label>
+            <input id="cfPortionLabel" type="text" placeholder="paket / adet / dilim / porsiyon" value="paket">
+          </div>
+          <div class="field">
+            <label for="cfNote">Not (opsiyonel)</label>
+            <input id="cfNote" type="text" placeholder="Örn. Etiket: 468 kcal / 100g" maxlength="120">
+          </div>
+        </div>
+        <div class="calc-preview" style="margin-top:12px;">
+          <div class="txt" id="cfPreview">100g kalorisini gir. İstersen paket gramajı ekle (örn. 45 g paket = otomatik kcal).</div>
+          <div class="val" id="cfPreviewVal"></div>
+        </div>
+        <div class="error" id="cfError"></div>
+        <div class="small" style="margin-top:10px;">İpucu: Paketin üstünde "100 g'da 520 kcal" ve paket ağırlığı "45 g" yazıyorsa ikisini girmen yeterli.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" type="button" id="cancelCustomFood">Vazgeç</button>
+        <button class="btn" type="button" id="saveCustomFood">Kaydet</button>
+      </div>
+    </div>
+  </div>
   <div class="modal-overlay" id="profileModal">
     <div class="modal" role="dialog" aria-modal="true" aria-label="Profili düzenle">
       <div class="modal-head">
@@ -1838,26 +2065,27 @@ function formatEntryAmount(e){
   return null;
 }
 
-function mealRowHtml(e){
-  const isAI = e && e.source === 'ai';
-  const conf = isAI && e.ai && e.ai.confidence ? e.ai.confidence : null;
-  const range = isAI && e.ai && e.ai.min_kcal && e.ai.max_kcal ? (' ('+formatKcal(e.ai.min_kcal)+'-'+formatKcal(e.ai.max_kcal)+')') : '';
+function mealRowHtml(e, fav){
   const metaParts = [mealLabel(e.meal), formatEntryAmount(e), e.time || null];
-  if(isAI) metaParts.push('AI tahmini' + (conf ? ', güven: '+conf : '') + range);
   const meta = metaParts.filter(Boolean).join(' · ');
   const safeName = escapeHtml(e.name || '');
+  const favTitle = fav ? 'Favorilerden çıkar' : 'Favorilere ekle';
+  const favIcon = fav ? '★' : '☆';
+  const favStyle = fav ? '' : ' style="color:#CFC7B8"';
   return `
     <div class="meal-item" data-id="${escapeHtml(e.id)}">
       <div class="meal-icon">${mealIcon(e.meal)}</div>
       <div class="meal-info">
-        <div class="meal-name" title="${safeName}">${safeName}${isAI ? ' <span style="color:#8A9890;font-weight:600;font-size:.78rem;">(AI)</span>' : ''}</div>
+        <div class="meal-name" title="${safeName}">${safeName}</div>
         <div class="meal-meta">${escapeHtml(meta)}</div>
       </div>
       <div class="meal-kcal">${formatKcal(e.kcal)} <span>kcal</span></div>
-      <button class="meal-del" type="button" data-del="${escapeHtml(e.id)}" aria-label="Sil" title="Kaydı sil">✕</button>
+      <div class="meal-actions">
+        <button class="meal-fav" type="button" data-fav-name="${safeName}" aria-label="${favTitle}" title="${favTitle}"${favStyle}>${favIcon}</button>
+        <button class="meal-del" type="button" data-del="${escapeHtml(e.id)}" aria-label="Sil" title="Kaydı sil">✕</button>
+      </div>
     </div>`;
 }
-
 
 function getTip(p, total, target, remaining){
   if(!target) return 'Profilini tamamla ki sana uygun bir günlük hedef hesaplayalım.';
@@ -1918,8 +2146,12 @@ function bindAppEvents(username, user){
   $('saveProfileModal').onclick = ()=> saveProfileModal();
 
   // add form
+  setupDateNav(username, user);
   setupAddForm(username, user);
+  setupProfileModal(username, user);
   setupSettings();
+  setupWeight(username, user);
+  setupFavToggles(username, user);
 }
 
 function openProfileModal(){
@@ -2100,6 +2332,7 @@ function unitLabelFor(unit, amount){
   return `${num} ${unit}`;
 }
 
+
 function setupAddForm(username, user){
   selectedFood = null;
   state.suggestIndex = -1;
@@ -2107,18 +2340,21 @@ function setupAddForm(username, user){
   const amountInput = document.getElementById('foodAmount');
   const unitSelect = document.getElementById('foodUnit');
   const mealInput = document.getElementById('foodMeal');
-  const manualWrap = document.getElementById('manualKcalWrap');
-  const manualKcal = document.getElementById('foodKcalManual');
-  const toggleManual = document.getElementById('toggleManual');
+  const timeInput = document.getElementById('foodTime');
+  const kcalInput = document.getElementById('foodKcal');
   const suggestList = document.getElementById('suggestList');
-  const previewText = document.getElementById('calcPreviewText');
-  const previewVal = document.getElementById('calcPreviewVal');
+  const foodHint = document.getElementById('foodHint');
+  const addError = document.getElementById('addError');
   const form = document.getElementById('addForm');
+  const ALL_FOODS = getAllFoods(user);
+
+  function showAddError(msg){ if(addError){ addError.textContent=msg||''; addError.classList.toggle('show', !!msg); } }
+  function clearAddError(){ showAddError(''); }
 
   function getSelectedUnit(){
     const opt = unitSelect.options[unitSelect.selectedIndex];
     const gramsPerUnit = parseFloat(opt?.getAttribute('data-grams') || '1') || 1;
-    const label = opt?.getAttribute('data-label') || (unitSelect.value === 'g' ? 'g' : opt?.textContent || 'birim');
+    const label = opt?.getAttribute('data-label') || (unitSelect.value === 'g' ? 'g' : (opt?.textContent || 'birim'));
     return { value: unitSelect.value, gramsPerUnit, label };
   }
 
@@ -2126,7 +2362,7 @@ function setupAddForm(username, user){
     const prev = unitSelect.value;
     const prevLabel = unitSelect.options[unitSelect.selectedIndex]?.getAttribute('data-label') || '';
     unitSelect.innerHTML = '';
-    const addOpt = (value, label, grams, note, selected) => {
+    const addOpt = (value, label, grams, selected) => {
       const opt = document.createElement('option');
       opt.value = value;
       opt.textContent = (value === 'g') ? label : `${label} (${formatNum(grams)} g)`;
@@ -2135,31 +2371,21 @@ function setupAddForm(username, user){
       if(selected) opt.selected = true;
       unitSelect.appendChild(opt);
     };
-
-    addOpt('g', 'Gram (g)', 1, false, false);
-
+    addOpt('g', 'Gram (g)', 1, false);
     const inferred = food ? inferUnits(food) : [];
     inferred.forEach((u, idx) => {
       const value = `u_${idx}_${u.label.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9]+/g,'_')}`;
-      addOpt(value, u.label.charAt(0).toLocaleUpperCase('tr') + u.label.slice(1), u.grams, false, false);
+      addOpt(value, u.label.charAt(0).toLocaleUpperCase('tr') + u.label.slice(1), u.grams, false);
     });
-
-    // try to restore previous selection
     let restored = false;
     if(prev){
       for(const opt of unitSelect.options){
         if(opt.value === prev || opt.getAttribute('data-label') === prevLabel){ opt.selected = true; restored = true; break; }
       }
     }
-    // if food selected and we didn't restore, pick first non-gram unit
     if(food && !restored){
-      if(unitSelect.options.length > 1) {
-        unitSelect.options[1].selected = true; // first real unit
-        amountInput.value = 1;
-      } else {
-        unitSelect.options[0].selected = true; // gram
-        if(!amountInput.value) amountInput.value = 100;
-      }
+      if(unitSelect.options.length > 1){ unitSelect.options[1].selected = true; amountInput.value = 1; }
+      else { unitSelect.options[0].selected = true; if(!amountInput.value) amountInput.value = 100; }
     } else if(!food && !restored){
       unitSelect.value = 'g';
       if(!amountInput.value) amountInput.value = 100;
@@ -2177,267 +2403,305 @@ function setupAddForm(username, user){
     const amount = parseFloat(amountInput.value);
     const grams = calcGrams();
     const name = nameInput.value.trim();
-    const {label: unitLabel, gramsPerUnit, value: unitValue} = getSelectedUnit();
+    const {label: unitLabel, value: unitValue} = getSelectedUnit();
     const unitText = unitValue === 'g' ? 'g' : unitLabel;
-
-    if(state.manualKcal){
-      const kcal = parseFloat(manualKcal.value);
+    if(kcalInput && kcalInput.dataset.manual === '1'){
+      const kcal = parseFloat(kcalInput.value);
       if(name && kcal>0){
         const amountText = (amount>0) ? (unitValue === 'g' ? `${formatNum(amount)} g` : `${formatNum(amount)} ${unitText} (${formatNum(grams)} g)`) : '';
-        previewText.textContent = `${name}${amountText ? ' · ' + amountText : ''} için manuel kalori.`;
-        previewVal.textContent = formatKcal(kcal) + ' kcal';
+        foodHint.textContent = `${name}${amountText ? ' · ' + amountText : ''} için manuel kalori: ${formatKcal(kcal)} kcal.`;
       } else {
-        previewText.textContent = 'Yemek adı ve kaloriyi gir.';
-        previewVal.textContent = '';
+        foodHint.textContent = 'Yemek adı ve kaloriyi gir.';
       }
       return;
     }
-
     if(selectedFood && grams > 0){
       const kcal = Math.round(selectedFood.kcal * grams / 100);
-      const amountText = unitValue === 'g'
-        ? `${formatNum(amount)} g`
-        : `${formatNum(amount)} ${unitText} (${formatNum(grams)} g)`;
-      previewText.textContent = `${selectedFood.name} · ${amountText} · 100g = ${selectedFood.kcal} kcal`;
-      previewVal.textContent = formatKcal(kcal) + ' kcal';
+      const amountText = unitValue === 'g' ? `${formatNum(amount)} g` : `${formatNum(amount)} ${unitText} (${formatNum(grams)} g)`;
+      if(kcalInput) kcalInput.value = String(kcal);
+      foodHint.textContent = `${selectedFood.name} · ${amountText} · 100g = ${formatKcal(selectedFood.kcal)} kcal = ${formatKcal(kcal)} kcal.`;
     } else if(selectedFood){
       const hint = unitValue === 'g' ? 'Gramaj gir.' : 'Miktar gir.';
-      previewText.textContent = `${selectedFood.name} seçildi. ${hint} (100g = ${selectedFood.kcal} kcal)`;
-      previewVal.textContent = '';
+      if(kcalInput && kcalInput.dataset.manual !== '1') kcalInput.value = '';
+      foodHint.textContent = `${selectedFood.name} seçildi. ${hint} (100g = ${formatKcal(selectedFood.kcal)} kcal)`;
     } else if(name && grams>0){
-      previewText.textContent = 'Bu yemek listede yok. Kaloriyi manuel girebilir veya listeden bir yemek seçebilirsin.';
-      previewVal.textContent = '';
+      foodHint.textContent = 'Bu yemek listede yoksa kaloriyi manuel yazabilirsin veya listeden seçebilirsin.';
     } else {
-      previewText.textContent = 'Bir yemek seç veya yaz, miktar gir.';
-      previewVal.textContent = '';
+      foodHint.textContent = 'Bir yemek seç veya yaz, miktar gir. Listeden seçince kalori otomatik hesaplanır.';
     }
   }
 
   function showSuggestions(){
     const q = nameInput.value.trim().toLocaleLowerCase('tr');
-    if(!q){ suggestList.classList.remove('show'); suggestList.innerHTML=''; return; }
-    const matches = FOOD_DB.filter(f=>f.name.toLocaleLowerCase('tr').includes(q)).slice(0,8);
-    if(matches.length === 0){
-      suggestList.innerHTML = '<div class="suggest-empty">Listede bulunamadı. İstersen kaloriyi manuel girebilirsin.</div>';
-      suggestList.classList.add('show');
-      return;
-    }
+    if(!q){ suggestList.classList.remove('show'); suggestList.innerHTML=''; state.suggestIndex=-1; return; }
+    const matches = ALL_FOODS.filter(f=>f.name.toLocaleLowerCase('tr').includes(q)).slice(0,10);
+    if(!matches.length){ suggestList.classList.remove('show'); suggestList.innerHTML=''; state.suggestIndex=-1; return; }
+    state.suggestIndex = -1;
     suggestList.innerHTML = matches.map((f,i)=>`
-      <div class="suggest-item ${i===state.suggestIndex?'active':''}" data-idx="${i}" data-name="${escapeHtml(f.name)}">
-        <div>
-          <div class="nm">${escapeHtml(f.name)}</div>
-          ${f.portion ? `<div class="meta" style="white-space:normal;margin-top:2px;">${escapeHtml(f.portion)}</div>` : ''}
-        </div>
-        <div class="meta">${f.kcal} kcal / 100g</div>
+      <div class="suggest-item" data-idx="${i}" data-name="${escapeHtml(f.name)}">
+        <div><div class="nm">${escapeHtml(f.name)}${f._custom?'<span style="color:#8A9890;font-weight:600;font-size:.74rem;"> (özel)</span>':''}</div><div class="meta">${escapeHtml(f.portion||'')}</div></div>
+        <div class="kcal">${formatKcal(f.kcal)} kcal</div>
       </div>`).join('');
     suggestList.classList.add('show');
-    suggestList.querySelectorAll('.suggest-item[data-name]').forEach(el=>{
-      el.onmousedown = (ev)=>{ ev.preventDefault(); pickFood(el.getAttribute('data-name')); };
+    suggestList.querySelectorAll('.suggest-item').forEach((el)=>{
+      el.addEventListener('mousedown', (e)=>{ e.preventDefault(); selectFoodByName(el.getAttribute('data-name')); });
     });
   }
 
-  function pickFood(name){
-    const f = FOOD_DB.find(x=>x.name === name);
-    if(!f) return;
-    selectedFood = f;
-    nameInput.value = f.name;
-    suggestList.classList.remove('show');
+  function selectFoodByName(name){
+    const food = ALL_FOODS.find(f=>f.name === name);
+    if(!food) return;
+    selectedFood = food;
+    nameInput.value = food.name;
     state.suggestIndex = -1;
-    setUnitOptions(f);
-    // Prefer a food-specific unit (paket/adet/durum/porsiyon...) over gram when available.
-    const opts = [...unitSelect.options];
-    const nonGram = opts.find(o => o.value !== 'g');
-    if(nonGram){
-      nonGram.selected = true;
-      amountInput.value = 1;
-    } else {
-      unitSelect.value = 'g';
-      if(!amountInput.value) amountInput.value = 100;
-    }
+    setUnitOptions(food);
+    suggestList.classList.remove('show');
+    suggestList.innerHTML='';
+    if(kcalInput) kcalInput.dataset.manual = '';
     updatePreview();
-    amountInput.focus();
-    amountInput.select?.();
   }
 
   nameInput.addEventListener('input', ()=>{
-    const v = nameInput.value.trim();
-    if(!selectedFood || selectedFood.name !== v) {
-      const exact = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr')) || null;
-      if(exact){
-        // don't auto-switch units while typing partial; but exact match is ok
-        // keep it simple: only set selectedFood when picked or exact on blur/enter
-      }
-      if(selectedFood && selectedFood.name !== v){
-        selectedFood = null;
-        setUnitOptions(null);
-      }
+    const val = nameInput.value.trim();
+    if(!selectedFood || selectedFood.name !== val){
+      const exact = ALL_FOODS.find(f=>f.name.toLocaleLowerCase('tr') === val.toLocaleLowerCase('tr'));
+      selectedFood = exact || null;
+      setUnitOptions(selectedFood);
+      if(kcalInput && kcalInput.dataset.manual !== '1') kcalInput.value = '';
     }
-    state.suggestIndex = -1;
+    const gMatch = val.match(/(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram)\b/i);
+    if(gMatch && unitSelect.value === 'g' && (!amountInput.value || amountInput.value === '100')){
+      amountInput.value = String(parseFloat(gMatch[1].replace(',','.')));
+    }
     showSuggestions();
     updatePreview();
   });
-  nameInput.addEventListener('focus', showSuggestions);
-  nameInput.addEventListener('blur', ()=>{
-    setTimeout(()=>suggestList.classList.remove('show'), 150);
-    // exact match on blur
-    const v = nameInput.value.trim();
-    if(!selectedFood && v){
-      const exact = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===v.toLocaleLowerCase('tr'));
-      if(exact) pickFood(exact.name);
-    }
-  });
   nameInput.addEventListener('keydown', (e)=>{
-    const items = suggestList.querySelectorAll('.suggest-item[data-name]');
+    const items = [...suggestList.querySelectorAll('.suggest-item')];
     if(!items.length) return;
-    if(e.key === 'ArrowDown'){ e.preventDefault(); state.suggestIndex = Math.min(state.suggestIndex+1, items.length-1); showSuggestions(); }
-    else if(e.key === 'ArrowUp'){ e.preventDefault(); state.suggestIndex = Math.max(state.suggestIndex-1, 0); showSuggestions(); }
-    else if(e.key === 'Enter' && state.suggestIndex >= 0 && items[state.suggestIndex]){
-      e.preventDefault(); pickFood(items[state.suggestIndex].getAttribute('data-name'));
-    } else if(e.key === 'Escape'){ suggestList.classList.remove('show'); }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); state.suggestIndex = Math.min(state.suggestIndex+1, items.length-1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); state.suggestIndex = Math.max(state.suggestIndex-1, 0); }
+    else if(e.key === 'Enter' && state.suggestIndex >= 0){ e.preventDefault(); const el = items[state.suggestIndex]; if(el) selectFoodByName(el.getAttribute('data-name')); return; }
+    else if(e.key === 'Escape'){ suggestList.classList.remove('show'); return; }
+    else { return; }
+    items.forEach((el,i)=>el.style.background = i===state.suggestIndex ? '#F2F7F3' : '');
+  });
+  document.addEventListener('click', (e)=>{ if(!e.target.closest('.food-suggest')) suggestList.classList.remove('show'); });
+  amountInput.addEventListener('input', ()=>{ if(kcalInput) kcalInput.dataset.manual=''; updatePreview(); });
+  unitSelect.addEventListener('change', ()=>{ if(kcalInput) kcalInput.dataset.manual=''; updatePreview(); });
+  if(kcalInput){ kcalInput.addEventListener('input', ()=>{ kcalInput.dataset.manual='1'; updatePreview(); }); }
+
+  document.querySelectorAll('[data-pick]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const nm = btn.getAttribute('data-pick');
+      selectFoodByName(nm);
+      if(kcalInput) kcalInput.dataset.manual='';
+      updatePreview();
+      nameInput.focus();
+    });
   });
 
-  amountInput.addEventListener('input', updatePreview);
-  amountInput.addEventListener('change', updatePreview);
-  unitSelect.addEventListener('change', ()=>{
-    const unit = getSelectedUnit();
-    // when switching to gram, offer a sensible value
-    if(unit.value === 'g' && (!amountInput.value || Number(amountInput.value) <= 10)) {
-      // keep value; user may want 1g? unlikely but don't be annoying
-    }
-    // when switching to unit, default to 1 if empty or looks like grams
-    if(unit.value !== 'g' && (amountInput.value === '' || Number(amountInput.value) === 100)) {
-      amountInput.value = 1;
-    }
-    updatePreview();
-  });
-  manualKcal.addEventListener('input', updatePreview);
-
-  toggleManual.onclick = ()=>{
-    state.manualKcal = !state.manualKcal;
-    manualWrap.classList.toggle('hidden', !state.manualKcal);
-    toggleManual.textContent = state.manualKcal ? 'Otomatik hesaplamaya dön' : 'Kaloriyi manuel girmek istiyorum';
-    updatePreview();
-  };
-
-  form.onsubmit = (e)=>{
-    e.preventDefault();
-    const name = nameInput.value.trim();
-    const amount = parseFloat(amountInput.value) || 0;
-    const grams = calcGrams();
-    const meal = mealInput.value || 'lunch';
-    const unit = getSelectedUnit();
-    let kcal = 0;
-    let kcalPer100 = null;
-
-    if(state.manualKcal){
-      kcal = Math.round(parseFloat(manualKcal.value) || 0);
-    } else if(selectedFood && grams > 0){
-      kcalPer100 = selectedFood.kcal;
-      kcal = Math.round(selectedFood.kcal * grams / 100);
-    } else if(selectedFood && !grams){
-      kcalPer100 = selectedFood.kcal;
-      kcal = Math.round(selectedFood.kcal);
-      // treat as 100g
+  const cfModal = document.getElementById('customFoodModal');
+  const openCF = document.getElementById('openCustomFoodBtn');
+  const closeCF = ()=>{ if(cfModal) cfModal.classList.remove('show'); };
+  if(openCF) openCF.addEventListener('click', ()=>{ if(cfModal){ cfModal.classList.add('show'); const n=document.getElementById('cfName'); if(n){ n.value = nameInput.value.trim(); n.focus(); } updateCustomFoodPreview(); } });
+  const closeCFBtn = document.getElementById('closeCustomFoodModal');
+  const cancelCFBtn = document.getElementById('cancelCustomFood');
+  if(closeCFBtn) closeCFBtn.addEventListener('click', closeCF);
+  if(cancelCFBtn) cancelCFBtn.addEventListener('click', closeCF);
+  if(cfModal) cfModal.addEventListener('click', (e)=>{ if(e.target===cfModal) closeCF(); });
+  function updateCustomFoodPreview(){
+    const kcal100 = parseFloat(document.getElementById('cfKcal100')?.value);
+    const grams = parseFloat(document.getElementById('cfPortionGrams')?.value);
+    const label = (document.getElementById('cfPortionLabel')?.value || 'porsiyon').trim();
+    const prev = document.getElementById('cfPreview');
+    const prevVal = document.getElementById('cfPreviewVal');
+    if(!(kcal100>0)){ if(prev) prev.textContent='100g kalorisini gir.'; if(prevVal) prevVal.textContent=''; return; }
+    if(grams>0){
+      const kcal = Math.round(kcal100 * grams / 100);
+      if(prev) prev.textContent = `1 ${label} (${formatNum(grams)} g) için hesaplanan kalori:`;
+      if(prevVal) prevVal.textContent = formatKcal(kcal) + ' kcal';
     } else {
-      const f = FOOD_DB.find(x=>x.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
-      if(f && grams>0){ kcalPer100=f.kcal; kcal = Math.round(f.kcal * grams / 100); selectedFood = f; }
-      else if(f){ kcalPer100=f.kcal; kcal = Math.round(f.kcal); selectedFood = f; }
+      if(prev) prev.textContent = '100g değeri kaydedilecek. Porsiyon gramı girersen paket/adet hesabı da otomatik olur.';
+      if(prevVal) prevVal.textContent = formatKcal(kcal100) + ' kcal / 100g';
     }
-
-    if(!name){ alert('Lütfen yemek adını yaz.'); nameInput.focus(); return; }
-    if(kcal <= 0){
-      if(!state.manualKcal){
-        alert('Kalori hesaplanamadı. Listeden bir yemek seçip miktar girebilir veya "Kaloriyi manuel girmek istiyorum" seçeneğini kullanabilirsin.');
-        return;
-      }
-      alert('Lütfen geçerli bir kalori değeri gir.');
-      manualKcal.focus();
-      return;
-    }
-
-    const ctx = getCtx(); if(!ctx) return render();
-    const entry = {
-      id: uid(),
-      date: state.selectedDate,
-      name,
-      grams: grams > 0 ? Math.round(grams * 10) / 10 : null,
-      amount: amount > 0 ? amount : null,
-      unit: unit.value === 'g' ? 'g' : unit.label,
-      kcal,
-      kcalPer100,
-      meal,
-      time: state.selectedDate === todayStr() ? nowTime() : '',
-      createdAt: new Date().toISOString()
-    };
-    ctx.user.entries.push(entry);
-    persistUser(ctx.username, ctx.user);
-
-    // reset form (keep meal)
-    selectedFood = null;
-    nameInput.value = '';
-    amountInput.value = '';
-    manualKcal.value = '';
-    state.suggestIndex = -1;
-    setUnitOptions(null);
-    suggestList.classList.remove('show');
-    updatePreview();
+  }
+  ['cfKcal100','cfPortionGrams','cfPortionLabel'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', updateCustomFoodPreview); });
+  updateCustomFoodPreview();
+  const saveCF = document.getElementById('saveCustomFood');
+  if(saveCF) saveCF.addEventListener('click', ()=>{
+    const errEl = document.getElementById('cfError');
+    errEl.classList.remove('show'); errEl.textContent='';
+    const name = (document.getElementById('cfName').value||'').trim();
+    const kcal100 = parseFloat(document.getElementById('cfKcal100').value);
+    const portionGrams = parseFloat(document.getElementById('cfPortionGrams').value);
+    const portionLabel = (document.getElementById('cfPortionLabel').value||'').trim() || 'porsiyon';
+    const note = (document.getElementById('cfNote').value||'').trim();
+    if(name.length < 2){ errEl.textContent='Ürün/yemek adı yaz.'; errEl.classList.add('show'); return; }
+    if(!(kcal100>0)){ errEl.textContent='100g kalori değerini gir.'; errEl.classList.add('show'); return; }
+    const units = [];
+    if(portionGrams>0) units.push({label: portionLabel, grams: portionGrams});
+    const perPortion = portionGrams>0 ? Math.round(kcal100 * portionGrams / 100) : null;
+    const portionText = portionGrams>0 ? `1 ${portionLabel} (${formatNum(portionGrams)} g) · ${perPortion} kcal` : `100 g = ${formatKcal(kcal100)} kcal`;
+    const food = { name, kcal: Math.round(kcal100 * 10) / 10, portion: portionText + (note ? ` · ${note}` : ''), note: note || 'Özel yiyecek', units };
+    const ctx = getCtx(); if(!ctx){ errEl.textContent='Oturum bulunamadı.'; errEl.classList.add('show'); return; }
+    const u = ensureUserShape(ctx.user);
+    const idx = u.customFoods.findIndex(f=>String(f.name||'').toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
+    if(idx>=0) u.customFoods[idx] = food; else u.customFoods.unshift(food);
+    ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+    closeCF();
     render();
-    setTimeout(()=>{ const n=document.getElementById('foodName'); if(n) n.focus(); }, 50);
-  };
+  });
 
-  // preselect meal based on time
-  const h = new Date().getHours();
-  if(h < 11) mealInput.value = 'breakfast';
-  else if(h < 16) mealInput.value = 'lunch';
-  else if(h < 22) mealInput.value = 'dinner';
-  else mealInput.value = 'snack';
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    clearAddError();
+    const err = addError;
+    const name = nameInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    const grams = calcGrams();
+    const meal = mealInput.value;
+    const time = (timeInput && timeInput.value) ? timeInput.value : '';
+    const unitInfo = getSelectedUnit();
+    if(name.length < 2){ err.textContent='Yemek adı en az 2 karakter olmalı.'; err.classList.add('show'); return; }
+    if(!(grams>0)){ err.textContent='Miktar gir.'; err.classList.add('show'); return; }
+    if(grams > 5000){ err.textContent='Miktar çok yüksek görünüyor.'; err.classList.add('show'); return; }
+    let kcal = 0;
+    const typedKcal = parseFloat(kcalInput ? kcalInput.value : '');
+    if(typedKcal > 0){ kcal = Math.round(typedKcal); }
+    else if(selectedFood){ kcal = Math.round(selectedFood.kcal * grams / 100); }
+    else { err.textContent='Listeden bir yemek seç veya kalori alanına manuel değer gir.'; err.classList.add('show'); return; }
+    const ctx = getCtx(); if(!ctx){ render(); return; }
+    const u = ensureUserShape(ctx.user);
+    u.entries.push({ id: uid(), date: state.selectedDate, name, grams: Math.round(grams*100)/100, amount: Math.round((amount||0)*100)/100, unit: unitInfo.value === 'g' ? 'g' : unitInfo.label, kcal, meal, time, createdAt: new Date().toISOString() });
+    ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+    nameInput.value=''; amountInput.value='100'; setUnitOptions(null);
+    if(kcalInput){ kcalInput.value=''; kcalInput.dataset.manual=''; }
+    selectedFood = null; updatePreview(); render();
+  });
 
   setUnitOptions(null);
-  amountInput.value = 100;
   updatePreview();
 }
 
-/* ===========================
-   SETTINGS / THEME
-   =========================== */
-const THEME_KEY = 'kivam_theme';
-function loadTheme(){
-  try{ return localStorage.getItem(THEME_KEY) || 'mint'; }catch(e){ return 'mint'; }
-}
-function applyTheme(theme){
-  const t = ['mint','sunset','ocean','dark'].includes(theme) ? theme : 'mint';
-  document.body.classList.remove('theme-sunset','theme-ocean','theme-dark');
-  if(t !== 'mint') document.body.classList.add('theme-' + t);
-  try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
-  // update active cards if present
-  document.querySelectorAll('[data-theme]').forEach(el=>{
-    el.classList.toggle('active', el.getAttribute('data-theme') === t);
+function setupDateNav(username, user){
+  document.getElementById('prevDayBtn').addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, -1); render(); });
+  document.getElementById('nextDayBtn').addEventListener('click', ()=>{ state.selectedDate = addDays(state.selectedDate, 1); render(); });
+  document.getElementById('todayBtn').addEventListener('click', ()=>{ state.selectedDate = todayISO(); render(); });
+  const dp = document.getElementById('datePicker');
+  dp.addEventListener('change', ()=>{ if(dp.value) { state.selectedDate = dp.value; render(); } });
+  document.querySelectorAll('.history-item[data-date]').forEach(el=>{
+    el.addEventListener('click', ()=>{ const d = el.getAttribute('data-date'); if(d){ state.selectedDate = d; render(); } });
   });
-  return t;
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = btn.getAttribute('data-del');
+      const ctx = getCtx(); if(!ctx) return;
+      const u = ensureUserShape(ctx.user);
+      u.entries = u.entries.filter(x=>x.id !== id);
+      ctx.db.users[ctx.username] = u; saveDB(ctx.db); render();
+    });
+  });
+}
+
+function openProfileModal(){ const modal = document.getElementById('profileModal'); if(modal) modal.classList.add('show'); }
+function closeProfileModal(){ const modal = document.getElementById('profileModal'); if(modal) modal.classList.remove('show'); }
+
+function setupProfileModal(username, user){
+  const modal = document.getElementById('profileModal');
+  document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+  document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
+  document.getElementById('cancelProfile').addEventListener('click', closeProfileModal);
+  modal.addEventListener('click', (e)=>{ if(e.target === modal) closeProfileModal(); });
+  const fields = ['pmWeight','pmTargetWeight','pmHeight','pmAge','pmActivity','pmGoal','pmSexF','pmSexM'];
+  const recalc = ()=>{
+    const profile = { sex: document.getElementById('pmSexM').checked ? 'male' : 'female', age: parseInt(document.getElementById('pmAge').value,10) || 0, height: parseFloat(document.getElementById('pmHeight').value) || 0, weight: parseFloat(document.getElementById('pmWeight').value) || 0, targetWeight: parseFloat(document.getElementById('pmTargetWeight').value) || 0, activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value };
+    const t = calcTarget(profile);
+    if(t) document.getElementById('pmTargetManual').value = String(t);
+  };
+  fields.forEach(id=>{ const el = document.getElementById(id); if(!el) return; el.addEventListener('input', recalc); el.addEventListener('change', recalc); });
+  document.getElementById('recalcTargetBtn').addEventListener('click', ()=>{ recalc(); });
+  document.getElementById('saveProfileBtn').addEventListener('click', ()=>{
+    const name = (document.getElementById('pmName').value||'').trim();
+    const err = document.getElementById('pmError'); err.classList.remove('show'); err.textContent='';
+    const profile = { sex: document.getElementById('pmSexM').checked ? 'male' : 'female', age: parseInt(document.getElementById('pmAge').value,10), height: parseFloat(document.getElementById('pmHeight').value), weight: parseFloat(document.getElementById('pmWeight').value), targetWeight: parseFloat(document.getElementById('pmTargetWeight').value), activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value, dailyTarget: parseInt(document.getElementById('pmTargetManual').value,10) };
+    if(name.length < 2){ err.textContent='İsim en az 2 karakter olmalı.'; err.classList.add('show'); return; }
+    if(!(profile.age>=10 && profile.age<=100)) { err.textContent='Yaş 10-100 arasında olmalı.'; err.classList.add('show'); return; }
+    if(!(profile.height>=120 && profile.height<=230)) { err.textContent='Boy 120-230 cm arasında olmalı.'; err.classList.add('show'); return; }
+    if(!(profile.weight>=30 && profile.weight<=300)) { err.textContent='Kilo 30-300 kg arasında olmalı.'; err.classList.add('show'); return; }
+    if(!(profile.targetWeight>=30 && profile.targetWeight<=300)) { err.textContent='Hedef kilo 30-300 kg arasında olmalı.'; err.classList.add('show'); return; }
+    if(!(profile.dailyTarget>=800 && profile.dailyTarget<=6000)) { err.textContent='Günlük hedef 800-6000 kcal arasında olmalı.'; err.classList.add('show'); return; }
+    const ctx = getCtx(); if(!ctx) return;
+    const u = ensureUserShape(ctx.user);
+    u.name = name; u.profile = profile;
+    ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+    closeProfileModal(); render();
+  });
+}
+
+
+function setupWeight(username, user){
+  const btn = document.getElementById('saveWeightBtn');
+  if(btn){
+    btn.addEventListener('click', ()=>{
+      const err = document.getElementById('weightError');
+      err.classList.remove('show'); err.textContent='';
+      const date = (document.getElementById('weightDate').value || state.selectedDate || todayISO());
+      const w = parseFloat(document.getElementById('weightValue').value);
+      if(!(w>20 && w<400)){ err.textContent='Geçerli bir kilo gir (20-400 kg).'; err.classList.add('show'); return; }
+      const ctx = getCtx(); if(!ctx) return;
+      const u = ensureUserShape(ctx.user);
+      u.weightLog = Array.isArray(u.weightLog) ? u.weightLog : [];
+      const idx = u.weightLog.findIndex(x=>x.date===date);
+      const rec = {date, weight: Math.round(w*10)/10, updatedAt: new Date().toISOString()};
+      if(idx>=0) u.weightLog[idx] = rec; else u.weightLog.push(rec);
+      u.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+      const last = u.weightLog[u.weightLog.length-1];
+      if(last && u.profile){ u.profile.weight = last.weight; }
+      ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+      render();
+    });
+  }
+  document.querySelectorAll('[data-del-weight]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const date = b.getAttribute('data-del-weight');
+      const ctx = getCtx(); if(!ctx) return;
+      const u = ensureUserShape(ctx.user);
+      u.weightLog = (u.weightLog||[]).filter(x=>x.date!==date);
+      ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+      render();
+    });
+  });
+}
+
+function setupFavToggles(username, user){
+  document.querySelectorAll('[data-fav-name]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      const name = btn.getAttribute('data-fav-name');
+      const ctx = getCtx(); if(!ctx) return;
+      const u = ensureUserShape(ctx.user);
+      toggleFavorite(u, name);
+      ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+      render();
+    });
+  });
 }
 function setupSettings(){
-  const $ = (id)=>document.getElementById(id);
-  const modal = $('settingsModal');
-  const btn = $('btnSettings');
-  const close1 = $('closeSettingsModal');
-  const close2 = $('closeSettingsModal2');
-  const msg = $('settingsMsg');
-  const open = ()=>{ if(modal) modal.classList.add('show'); syncThemeCards(); };
+  const btn = document.getElementById('openSettingsBtn');
+  const modal = document.getElementById('settingsModal');
+  const close1 = document.getElementById('closeSettingsModal');
+  const msg = document.getElementById('settingsMsg');
+  const open = ()=>{ if(modal){ modal.classList.add('show'); syncThemeCards(); } };
   const close = ()=>{ if(modal) modal.classList.remove('show'); };
   if(btn) btn.onclick = open;
   if(close1) close1.onclick = close;
-  if(close2) close2.onclick = close;
   if(modal) modal.addEventListener('click', (e)=>{ if(e.target.id === 'settingsModal') close(); });
-
   document.querySelectorAll('[data-theme]').forEach(el=>{
-    el.onclick = ()=>{
-      const t = el.getAttribute('data-theme');
-      applyTheme(t);
-      if(msg){ msg.textContent = 'Tema kaydedildi.'; msg.classList.remove('err'); }
-    };
+    el.onclick = ()=>{ const t = el.getAttribute('data-theme'); applyTheme(t); if(msg){ msg.textContent = 'Tema kaydedildi.'; msg.classList.remove('err'); } };
   });
-
-  const exportBtn = $('exportDataBtn');
+  const exportBtn = document.getElementById('exportDataBtn');
   if(exportBtn) exportBtn.onclick = ()=>{
     try{
       const data = loadDB();
@@ -2448,12 +2712,9 @@ function setupSettings(){
       document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
       if(msg){ msg.textContent = 'Veriler JSON olarak indirildi.'; msg.classList.remove('err'); }
-    }catch(e){
-      if(msg){ msg.textContent = 'Dışa aktarma başarısız.'; msg.classList.add('err'); }
-    }
+    }catch(e){ if(msg){ msg.textContent = 'Dışa aktarma başarısız.'; msg.classList.add('err'); } }
   };
-
-  const clearAllBtn = $('clearAllBtn');
+  const clearAllBtn = document.getElementById('clearAllBtn');
   if(clearAllBtn) clearAllBtn.onclick = ()=>{
     if(!confirm('Bu cihazdaki tüm Kıvam hesapları ve kayıtları silinecek. Emin misin?')) return;
     try{
@@ -2461,22 +2722,15 @@ function setupSettings(){
       localStorage.removeItem(SESSION_KEY);
       if(msg){ msg.textContent = 'Tüm veriler silindi.'; msg.classList.remove('err'); }
       setTimeout(()=>{ close(); render(); }, 300);
-    }catch(e){
-      if(msg){ msg.textContent = 'Silme işlemi başarısız.'; msg.classList.add('err'); }
-    }
+    }catch(e){ if(msg){ msg.textContent = 'Silme işlemi başarısız.'; msg.classList.add('err'); } }
   };
 }
 function syncThemeCards(){
   const t = loadTheme();
-  document.querySelectorAll('[data-theme]').forEach(el=>{
-    el.classList.toggle('active', el.getAttribute('data-theme') === t);
-  });
+  document.querySelectorAll('[data-theme]').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-theme') === t); });
 }
 
-// apply saved theme early
 applyTheme(loadTheme());
-
-// Boot
 render();
 </script>
 </body>
