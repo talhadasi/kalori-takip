@@ -6,6 +6,12 @@
 <title>Kıvam — Kalori Takibi</title>
 <meta name="description" content="Kişisel kalori hedefi, yemek kaydı ve günlük takip.">
 <meta name="theme-color" content="#3D7A5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kıvam">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23F4F7F2' stroke='%233D7A5A' stroke-width='4'/%3E%3Cpath d='M32 18v14l10 6' stroke='%233D7A5A' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23E07A5F'/%3E%3Cpath d='M44 20c2-4 6-5 8-4-1 4-4 7-8 8' fill='%237FB069'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +51,34 @@ button{cursor:pointer}
 .btn-ghost:hover{background:#F3F6F3;color:var(--ink)}
 .btn-sm{padding:8px 12px;font-size:.84rem;border-radius:10px}
 .btn-danger{background:var(--badSoft);color:#B84F47;border:1px solid #F2D6D4}
+
+/* Hamburger menu / drawer */
+.icon-btn.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;color:var(--ink);box-shadow:0 2px 8px rgba(45,70,55,.05)}
+.icon-btn.menu-toggle span{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative}
+.icon-btn.menu-toggle span::before,.icon-btn.menu-toggle span::after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px}
+.icon-btn.menu-toggle span::before{top:-6px}.icon-btn.menu-toggle span::after{top:6px}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(20,32,25,.45);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:90;backdrop-filter:blur(2px)}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.side-drawer{position:fixed;top:0;right:0;bottom:0;width:min(330px,86vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(30,50,38,.18);transform:translateX(105%);transition:transform .25s ease;z-index:91;display:flex;flex-direction:column;padding:18px}
+.side-drawer.show{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.drawer-head h3{font-family:"Fraunces",Georgia,serif;margin:0;font-size:1.4rem}
+.drawer-user{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--accSoft);margin-bottom:16px}
+.drawer-user .avatar{width:40px;height:40px;flex:none}
+.drawer-user .pname{font-weight:800}
+.drawer-user .pmeta{font-size:.78rem;color:var(--muted)}
+.drawer-nav{display:flex;flex-direction:column;gap:6px}
+.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-radius:12px;font-weight:700;color:var(--ink)}
+.drawer-item:hover{background:var(--bg2)}
+.drawer-item .di{width:24px;text-align:center;font-size:1.1rem}
+.drawer-item.danger{color:#B84F47;margin-top:auto}
+.drawer-foot{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;font-size:.78rem;color:var(--muted);line-height:1.6}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--accSoft);color:var(--acc2);font-size:.76rem;font-weight:800}
+.home-hero{background:linear-gradient(135deg,var(--accSoft),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+.home-hero h2{font-family:"Fraunces",Georgia,serif;margin:0 0 6px;font-size:1.45rem}
+.home-hero p{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.home-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.top-actions .chip{display:none}.home-hero{padding:16px}.home-actions .btn{flex:1 1 45%}}
 
 /* Auth */
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
@@ -443,12 +477,43 @@ body.theme-dark .manual-toggle{color:#A9B6AF}
 </head>
 <body>
 <div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 /* ===========================
    UTILITIES & STORAGE
    =========================== */
 const APP_KEY = 'kivam_v1';
 const SESSION_KEY = 'kivam_session';
+
+/* ---- Bulut (Supabase) ayarları ----
+   Supabase projesini oluşturduktan sonra URL ve anon key'i buraya yapıştır.
+   Boş bırakırsan uygulama yerel modda çalışmaya devam eder. */
+const SB_CONFIG_KEY = 'kivam_sb_config';
+const DEFAULT_SB = {
+  url: 'https://wlntbuhgykcchmsgewqu.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndsbnRidWhneWtjY2htc2dld3F1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4Mzk1MTMsImV4cCI6MjExMzQxNTUxM30.GhG6bk6-lVdxa6RCEHZdiJxJ3cRQBNu6EA3tiWBRWPg'
+};
+let savedSb = {...DEFAULT_SB};
+try{
+  const raw = localStorage.getItem(SB_CONFIG_KEY);
+  if(raw){
+    const s = JSON.parse(raw) || {};
+    savedSb = {
+      url: (s.url !== undefined ? s.url : DEFAULT_SB.url),
+      key: (s.key !== undefined ? s.key : DEFAULT_SB.key)
+    };
+  }
+}catch(e){}
+const SUPABASE_URL = savedSb.url || '';
+const SUPABASE_ANON_KEY = savedSb.key || '';
+const CLOUD_TABLE = 'user_data';
+const sb = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+let suppressPush = false;
+let syncTimer = null;
+let sharedFoods = [];
+
 let selectedFood = null;
 let state = {
   authMode: 'login',
@@ -467,7 +532,103 @@ function clamp(n,min,max){ return Math.min(max, Math.max(min,n)); }
 function formatKcal(n){ return Math.round(Number(n)||0).toLocaleString('tr-TR'); }
 function nowTime(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function loadDB(){ try{ const raw=localStorage.getItem(APP_KEY); if(!raw) return {users:{}}; const db=JSON.parse(raw); if(!db||typeof db!=='object') return {users:{}}; if(!db.users) db.users={}; return db; } catch(e){ return {users:{}}; } }
-function saveDB(db){ localStorage.setItem(APP_KEY, JSON.stringify(db)); }
+function setSyncStatus(text){
+  const a=document.getElementById('syncStatus'); if(a) a.textContent=text;
+  const b=document.getElementById('drawerMode'); if(b) b.textContent=text;
+}
+function saveDB(db){
+  localStorage.setItem(APP_KEY, JSON.stringify(db));
+  const s=getSession();
+  if(suppressPush || !sb || !s || !s.cloud) return;
+  const user=db.users[s.username];
+  if(!user) return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>pushCloud(s.username,user),450);
+}
+async function pushCloud(key,user){
+  if(!sb || !navigator.onLine){ setSyncStatus('● Çevrimdışı · yerel kayıt'); return; }
+  setSyncStatus('◌ Kaydediliyor…');
+  try{
+    const {error}=await sb.from(CLOUD_TABLE).upsert({
+      user_id:key, data:user, updated_at:new Date().toISOString()
+    },{onConflict:'user_id'});
+    if(error) throw error;
+    setSyncStatus('☁ Hesabına kaydedildi');
+  }catch(err){
+    console.warn('Kıvam senkron hatası',err);
+    setSyncStatus('⚠ Senkron bekliyor');
+  }
+}
+async function migrateLegacyUser(authUser){
+  const db=loadDB();
+  const handle=String(authUser.email||'').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'_') || 'kullanici';
+  const all=Object.values(db.users||{}).filter(u=>u && typeof u==='object');
+  const exact=Object.entries(db.users||{}).find(([k])=>k.toLowerCase()===handle)?.[1] || all.find(u=>u.username===handle);
+  const base={name:authUser.user_metadata?.name || handle, username:handle, email:authUser.email,
+    passHash:'', createdAt:authUser.created_at||new Date().toISOString(), profile:null,
+    entries:[], customFoods:[], favorites:[], weightLog:[]};
+  if(!all.length) return base;
+  // Bu cihazdaki eski yerel hesapları yeni bulut hesabına birleştir.
+  const merged={...base};
+  const seenEntries=new Set(), seenFoods=new Set(), seenWeights=new Set(), favs=new Set();
+  for(const u of all){
+    if(exact && u!==exact && !((u.entries||[]).length || (u.weightLog||[]).length || (u.customFoods||[]).length)) continue;
+    if(!merged.profile && u.profile && u.profile.onboarded){ merged.profile={...u.profile}; if(u.name) merged.name=u.name; }
+    (u.entries||[]).forEach(e=>{ const k=e.id || [e.date,e.name,e.kcal,e.time].join('|'); if(!seenEntries.has(k)){ seenEntries.add(k); merged.entries.push(e); } });
+    (u.customFoods||[]).forEach(f=>{ const k=String(f.name||'').toLocaleLowerCase('tr'); if(k && !seenFoods.has(k)){ seenFoods.add(k); merged.customFoods.push(f); } });
+    (u.favorites||[]).forEach(f=>{ const k=String(f).toLocaleLowerCase('tr'); if(k && !favs.has(k)){ favs.add(k); merged.favorites.push(f); } });
+    (u.weightLog||[]).forEach(w=>{ const k=w.date; if(k && !seenWeights.has(k)){ seenWeights.add(k); merged.weightLog.push(w); } });
+  }
+  merged.entries.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  merged.weightLog.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return ensureUserShape(merged);
+}
+
+async function loadSharedFoods(){
+  if(!sb || !getSession()?.cloud){ sharedFoods=[]; return; }
+  try{
+    const {data,error}=await sb.from('shared_foods')
+      .select('id,name,kcal,portion,note,units,creator_name,created_by,created_at')
+      .order('created_at',{ascending:false}).limit(500);
+    if(error) throw error;
+    sharedFoods=(data||[]).map(f=>({...f,_shared:true}));
+  }catch(err){ console.warn('Ortak yemek listesi okunamadı',err); }
+}
+async function cloudBootstrap(){
+  if(!sb){ render(); return; }
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session || !session.user){
+      // Bulut açıldıysa eski yerel oturumu kapat; veriler yine de ilk girişte aktarılacak.
+      if(getSession()) clearSession();
+      render(); return;
+    }
+    const au=session.user;
+    const {data,error}=await sb.from(CLOUD_TABLE).select('data').eq('user_id',au.id).maybeSingle();
+    let user=data?.data;
+    if(error) console.warn('Bulut okuma hatası',error);
+    if(!user){
+      user=await migrateLegacyUser(au);
+      const {error:ins}=await sb.from(CLOUD_TABLE).upsert({user_id:au.id,data:user,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(ins) console.warn('Bulut oluşturma hatası',ins);
+    }
+    const db=loadDB();
+    db.users[au.id]=ensureUserShape(user);
+    suppressPush=true; saveDB(db); suppressPush=false;
+    setSession({username:au.id, uid:au.id, email:au.email, cloud:true});
+    setSyncStatus(navigator.onLine?'☁ Hesabına bağlı':'● Çevrimdışı · yerel kayıt');
+    await loadSharedFoods();
+    render();
+  }catch(err){
+    console.warn('Kıvam bulut açılış hatası',err);
+    if(getSession()?.cloud){ setSyncStatus('● Çevrimdışı · yerel kayıt'); render(); }
+    else render();
+  }
+}
+async function doLogout(){
+  if(sb){ try{ await sb.auth.signOut(); }catch(e){} }
+  clearSession(); state.view='home'; render();
+}
 function getSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){ return null; } }
 function setSession(s){ localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 function clearSession(){ localStorage.removeItem(SESSION_KEY); }
@@ -927,18 +1088,26 @@ function ensureUserShape(user){
   if(!user.createdAt) user.createdAt = new Date().toISOString();
   return user;
 }
-function getAllFoods(user){
-  const custom = (user && Array.isArray(user.customFoods)) ? user.customFoods.map(f=>({
+function normalizeFood(f, opts={}){
+  const creator = String(f.creator_name||'').trim();
+  const base = String(f.portion || f.note || 'Özel yiyecek').trim();
+  return {
     ...f,
     _custom:true,
+    _shared:!!opts.shared,
     kcal: Number(f.kcal)||0,
     name: String(f.name||'').trim(),
-    portion: f.portion || (f.note||'Özel yiyecek'),
+    portion: base + (creator ? ` · ${creator} ekledi` : ''),
     units: Array.isArray(f.units) ? f.units.filter(u=>u && u.label && Number(u.grams)>0).map(u=>({label:String(u.label), grams:Number(u.grams)})) : []
-  })).filter(f=>f.name && f.kcal>0) : [];
+  };
+}
+function getAllFoods(user){
+  const custom = (user && Array.isArray(user.customFoods))
+    ? user.customFoods.map(f=>normalizeFood(f)).filter(f=>f.name && f.kcal>0) : [];
+  const shared = sharedFoods.map(f=>normalizeFood(f,{shared:true})).filter(f=>f.name && f.kcal>0);
   const names = new Set();
   const out = [];
-  for(const f of [...custom, ...FOOD_DB]){
+  for(const f of [...shared, ...custom, ...FOOD_DB]){
     const key = (f.name||'').toLocaleLowerCase('tr');
     if(!key || names.has(key)) continue;
     names.add(key); out.push(f);
@@ -1040,13 +1209,13 @@ function renderAuth(){
             <input id="nameInput" type="text" autocomplete="name" placeholder="Örn. Talha" maxlength="40" required>
           </div>` : ''}
           <div class="field">
-            <label for="userInput">Kullanıcı adı</label>
-            <input id="userInput" type="text" autocomplete="username" placeholder="örn. talha" maxlength="24" required>
-            <div class="hint">Harf, rakam ve alt çizgi kullanabilirsin.</div>
+            <label for="userInput">${sb?'E-posta':'Kullanıcı adı'}</label>
+            <input id="userInput" type="${sb?'email':'text'}" autocomplete="username" placeholder="${sb?'ornek@eposta.com':'örn. talha'}" maxlength="${sb?'120':'24'}" required>
+            <div class="hint">${sb?'Verilerin bu hesaba kaydedilir.':'Harf, rakam ve alt çizgi kullanabilirsin.'}</div>
           </div>
           <div class="field">
             <label for="passInput">Şifre</label>
-            <input id="passInput" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" placeholder="En az 4 karakter" required>
+            <input id="passInput" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" placeholder="En az ${sb?6:4} karakter" required>
           </div>
           ${mode==='register' ? `
           <div class="field">
@@ -1081,10 +1250,37 @@ function showAuthError(msg){
 function normalizeUsername(s){ return String(s||'').trim().toLowerCase(); }
 function validUsername(s){ return /^[a-z0-9_]{3,24}$/.test(s); }
 
-function handleAuthSubmit(e){
+async function handleAuthSubmit(e){
   e.preventDefault();
   showAuthError('');
   const mode = state.authMode;
+  const submitBtn=document.querySelector('#authForm button[type="submit"]');
+  if(submitBtn){ submitBtn.disabled=true; submitBtn.textContent='Bir saniye…'; }
+  try{
+  if(sb){
+    const email=(document.getElementById('userInput').value||'').trim();
+    const password=document.getElementById('passInput').value||'';
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ showAuthError('Geçerli bir e-posta adresi yaz.'); return; }
+    if(password.length<6){ showAuthError('Şifre en az 6 karakter olmalı.'); return; }
+    let res;
+    if(mode==='register'){
+      const name=(document.getElementById('nameInput').value||'').trim();
+      const pass2=document.getElementById('pass2Input').value||'';
+      if(name.length<2){ showAuthError('Lütfen adını yaz.'); return; }
+      if(password!==pass2){ showAuthError('Şifreler eşleşmiyor.'); return; }
+      res=await sb.auth.signUp({email,password,options:{data:{name}}});
+      if(!res.error && res.data?.user && !res.data.session){
+        showAuthError('E-postanı doğrula, sonra giriş yap. (Supabase e-posta doğrulaması açıksa)');
+        return;
+      }
+    } else {
+      res=await sb.auth.signInWithPassword({email,password});
+    }
+    if(res.error) throw res.error;
+    await cloudBootstrap();
+    return;
+  }
+  // --- yerel mod (Supabase yapılandırılmadıysa) ---
   const username = normalizeUsername(document.getElementById('userInput').value);
   const password = document.getElementById('passInput').value || '';
   if(!validUsername(username)){
@@ -1118,6 +1314,10 @@ function handleAuthSubmit(e){
     }
     setSession({username});
     render();
+  }
+  } finally {
+    const b=document.querySelector('#authForm button[type="submit"]');
+    if(b){ b.disabled=false; b.textContent=state.authMode==='login'?'Giriş yap':'Kayıt ol ve devam et'; }
   }
 }
 
@@ -1184,7 +1384,7 @@ function renderOnboarding(username, user){
     </div>
   </div>`;
 
-  document.getElementById('obLogout').onclick = ()=>{ clearSession(); render(); };
+  document.getElementById('obLogout').onclick = ()=>{ doLogout(); };
   document.getElementById('obBack').onclick = obBack;
   document.getElementById('obNext').onclick = obNext;
   renderObStep('next', true);
@@ -1619,13 +1819,42 @@ function renderApp(username, user){
       </div>
       <div class="top-actions">
         <span class="chip">Bugün: <strong>${escapeHtml(fmtDate(todayStr()))}</strong></span>
-        <button class="btn btn-ghost btn-sm" id="btnSettings">Ayarlar</button>
-        <button class="btn btn-ghost btn-sm" id="btnProfile">Profili düzenle</button>
-        <button class="btn btn-ghost btn-sm" id="btnLogout">Çıkış</button>
+        <span class="sync-pill" id="syncStatus">● Yerel</span>
+        <button class="icon-btn menu-toggle" id="btnMenu" type="button" aria-label="Menü" aria-expanded="false"><span></span></button>
       </div>
     </div>
 
+    <div class="drawer-backdrop" id="menuBackdrop"></div>
+    <aside class="side-drawer" id="sideDrawer" aria-label="Ana menü">
+      <div class="drawer-head">
+        <h3>Menü</h3>
+        <button class="icon-btn" id="closeMenu" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="drawer-user">
+        <div class="avatar">${escapeHtml(initials(name, user.username || username))}</div>
+        <div><div class="pname">${escapeHtml(name)}</div><div class="pmeta">@${escapeHtml(user.username || username)}</div></div>
+      </div>
+      <nav class="drawer-nav">
+        <button type="button" class="drawer-item" data-goto="home"><span class="di">⌂</span> Ana sayfa</button>
+        <button type="button" class="drawer-item" data-goto="addForm"><span class="di">＋</span> Yemek ekle</button>
+        <button type="button" class="drawer-item" data-goto="weightCard"><span class="di">⚖</span> Kilo takibi</button>
+        <button type="button" class="drawer-item" id="btnProfile"><span class="di">👤</span> Profili düzenle</button>
+        <button type="button" class="drawer-item" id="btnSettings"><span class="di">⚙</span> Ayarlar</button>
+        <button type="button" class="drawer-item" id="btnInstallApp" hidden><span class="di">⬇</span> Ana ekrana ekle</button>
+        <button type="button" class="drawer-item danger" id="btnLogout"><span class="di">↪</span> Çıkış</button>
+      </nav>
+      <div class="drawer-foot">Kıvam · verilerin hesabına bağlıdır.<br><span id="drawerMode">Yerel mod</span></div>
+    </aside>
+
     <div class="layout">
+      <section class="home-hero" id="home">
+        <h2>Merhaba, ${escapeHtml(name.split(/\s+/)[0] || name)} 👋</h2>
+        <p>Bugün hedefin ${formatKcal(target)} kcal. Kıvamını koru, küçük adımlarla devam et.</p>
+        <div class="home-actions">
+          <button type="button" class="btn btn-primary" id="homeAddFood">+ Yemek ekle</button>
+          <button type="button" class="btn btn-ghost" id="homeAddWeight">⚖ Kilo kaydet</button>
+        </div>
+      </section>
       <div class="side-stack">
         <div class="card card-pad">
           <div class="profile-mini">
@@ -1804,7 +2033,7 @@ function renderApp(username, user){
     </div>
 
           
-        <div class="card card-pad" style="margin-top:18px;">
+        <div class="card card-pad" id="weightCard" style="margin-top:18px;">
           <p class="card-title">Kilo takibi <span class="subtle">Günlük giriş ve hedefe gidiş</span></p>
           <div class="weight-form">
             <div class="field">
@@ -1872,13 +2101,23 @@ function renderApp(username, user){
       <div class="modal-head">
         <div>
           <h3>Ayarlar</h3>
-          <p>Bu cihazdaki uygulama ayarları.</p>
+          <p>Hesabına ve cihazına ait ayarlar.</p>
         </div>
         <button class="icon-btn" id="closeSettingsModal" type="button" aria-label="Kapat">✕</button>
       </div>
       <div class="modal-body">
-        <div class="section-label" style="margin-top:0;padding-top:0;border-top:0;">Görünüm</div>
-        <p class="muted" style="font-size:.88rem;margin:0 0 14px 0;line-height:1.7;">Tema seçimini bu cihazda hatırlarız.</p>
+        <div class="section-label" style="margin-top:0;padding-top:0;border-top:0;">Bulut hesabı</div>
+        <p class="muted" style="font-size:.88rem;margin:0 0 12px 0;line-height:1.7;">Supabase projenin URL ve <b>public anon key</b> değerini gir. Kayıtlar artık bu hesaba bağlı tutulur. Yapıştırınca uygulama yeniden başlar.</p>
+        <div class="form-grid">
+          <div class="field"><label for="sbUrlInput">Supabase URL</label><input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+          <div class="field"><label for="sbKeyInput">Anon key</label><input id="sbKeyInput" type="text" placeholder="eyJ..." autocomplete="off"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="saveSbConfig">Bağlan ve yeniden başlat</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearSbConfig">Yerel moda dön</button>
+        </div>
+        <div class="section-label">Görünüm</div>
+        <p class="muted" style="font-size:.88rem;margin:0 0 14px 0;line-height:1.7;">Temayı cihazında, yemek/kilo kayıtlarını hesabında saklarız.</p>
         <div class="theme-grid" id="themeGrid">
           <button type="button" class="theme-card" data-theme="mint">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#F6F7F3,#DCEFE2);"></div>
@@ -1932,7 +2171,7 @@ function renderApp(username, user){
       <div class="modal-head">
         <div>
           <h3>Kendi ürününü / yemeğini ekle</h3>
-          <p>Paket etiketi veya kendi tarifin için değer kaydet. Kaydedince listede görünür.</p>
+          <p>Paket etiketi veya kendi tarifin için değer kaydet. Hesaplıyken herkesin görebileceği ortak listeye eklenir ve adın açıklamada yazılır.</p>
         </div>
         <button class="icon-btn" id="closeCustomFoodModal" type="button" aria-label="Kapat">✕</button>
       </div>
@@ -2103,8 +2342,21 @@ function getTip(p, total, target, remaining){
 function bindAppEvents(username, user){
   const $ = (id)=>document.getElementById(id);
 
+  const menuBtn = $('btnMenu'), drawer = $('sideDrawer'), backdrop = $('menuBackdrop');
+  const closeMenu = ()=>{ if(drawer) drawer.classList.remove('show'); if(backdrop) backdrop.classList.remove('show'); if(menuBtn) menuBtn.setAttribute('aria-expanded','false'); };
+  const openMenu = ()=>{ if(drawer) drawer.classList.add('show'); if(backdrop) backdrop.classList.add('show'); if(menuBtn) menuBtn.setAttribute('aria-expanded','true'); };
+  if(menuBtn) menuBtn.onclick = ()=>{ drawer && drawer.classList.contains('show') ? closeMenu() : openMenu(); };
+  if($('closeMenu')) $('closeMenu').onclick = closeMenu;
+  if(backdrop) backdrop.onclick = closeMenu;
+  bindInstallButton();
+  document.querySelectorAll('[data-goto]').forEach(el=>{
+    el.onclick = ()=>{ closeMenu(); const t=el.getAttribute('data-goto'); const node=t==='home'?$('home'):document.getElementById(t); if(node){ node.scrollIntoView({behavior:'smooth',block:'start'}); if(node.id==='addForm') setTimeout(()=>{ const f=$('foodName'); if(f) f.focus(); },350); } };
+  });
+  if($('homeAddFood')) $('homeAddFood').onclick = ()=>{ const n=$('addForm'); if(n){ n.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const f=$('foodName'); if(f) f.focus(); },350); } };
+  if($('homeAddWeight')) $('homeAddWeight').onclick = ()=>{ const n=$('weightCard'); if(n) n.scrollIntoView({behavior:'smooth',block:'start'}); };
+
   const logout = $('btnLogout') || $('logoutBtn');
-  if (logout) logout.onclick = ()=>{ clearSession(); render(); };
+  if (logout) logout.onclick = ()=>{ closeMenu(); doLogout(); };
 
   const btnProfile = $('btnProfile') || $('openProfileBtn');
   if (btnProfile) btnProfile.onclick = openProfileModal;
@@ -2325,8 +2577,8 @@ function setupAddForm(username, user){
     return { value: unitSelect.value, gramsPerUnit, label };
   }
 
-  function setUnitOptions(food){
-    const prev = unitSelect.value;
+  function setUnitOptions(food, forceFirst){
+    const prev = forceFirst ? '' : unitSelect.value;
     const prevLabel = unitSelect.options[unitSelect.selectedIndex]?.getAttribute('data-label') || '';
     unitSelect.innerHTML = '';
     const addOpt = (value, label, grams, selected) => {
@@ -2345,7 +2597,8 @@ function setupAddForm(username, user){
       addOpt(value, u.label.charAt(0).toLocaleUpperCase('tr') + u.label.slice(1), u.grams, false);
     });
     let restored = false;
-    if(prev){
+    if(food && forceFirst && unitSelect.options.length > 1){ unitSelect.options[1].selected=true; restored=true; }
+    else if(prev){
       for(const opt of unitSelect.options){
         if(opt.value === prev || opt.getAttribute('data-label') === prevLabel){ opt.selected = true; restored = true; break; }
       }
@@ -2421,7 +2674,7 @@ function setupAddForm(username, user){
     selectedFood = food;
     nameInput.value = food.name;
     state.suggestIndex = -1;
-    setUnitOptions(food);
+    setUnitOptions(food, true);
     suggestList.classList.remove('show');
     suggestList.innerHTML='';
     if(kcalInput) kcalInput.dataset.manual = '';
@@ -2496,7 +2749,7 @@ function setupAddForm(username, user){
   ['cfKcal100','cfPortionGrams','cfPortionLabel'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', updateCustomFoodPreview); });
   updateCustomFoodPreview();
   const saveCF = document.getElementById('saveCustomFood');
-  if(saveCF) saveCF.addEventListener('click', ()=>{
+  if(saveCF) saveCF.addEventListener('click', async ()=>{
     const errEl = document.getElementById('cfError');
     errEl.classList.remove('show'); errEl.textContent='';
     const name = (document.getElementById('cfName').value||'').trim();
@@ -2516,6 +2769,32 @@ function setupAddForm(username, user){
     const idx = u.customFoods.findIndex(f=>String(f.name||'').toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
     if(idx>=0) u.customFoods[idx] = food; else u.customFoods.unshift(food);
     ctx.db.users[ctx.username] = u; saveDB(ctx.db);
+
+    if(sb && getSession()?.cloud){
+      const sess=getSession();
+      const creator=String(u.name || sess.email?.split('@')[0] || 'Bir kullanıcı').trim();
+      const uidCloud=sess.uid || sess.username;
+      try{
+        const {data:existing,error:lookupErr}=await sb.from('shared_foods').select('id,created_by').eq('name',name).maybeSingle();
+        if(lookupErr) throw lookupErr;
+        if(existing && existing.created_by !== uidCloud){
+          errEl.textContent='Bu adla bir ürün zaten ortak listede; mevcut kayıt korundu.';
+          errEl.classList.add('show');
+        } else {
+          const {error}=await sb.from('shared_foods').upsert({
+            id: existing?.id || undefined,
+            name, kcal:food.kcal, portion:food.portion, note:food.note, units:food.units,
+            creator_name:creator, created_by:uidCloud, created_at:new Date().toISOString()
+          },{onConflict:'name'});
+          if(error) throw error;
+          await loadSharedFoods();
+        }
+      }catch(err){
+        console.warn('Ortak yemeğe kaydetme hatası',err);
+        errEl.textContent='Ürün hesabına kaydedildi ama ortak listeye yazılamadı.';
+        errEl.classList.add('show');
+      }
+    }
     closeCF();
     render();
   });
@@ -2614,7 +2893,7 @@ function setupProfileModal(username, user){
   if(saveBtn) saveBtn.addEventListener('click', ()=>{
     const name = (document.getElementById('pmName').value||'').trim();
     const err = document.getElementById('pmError'); err.classList.remove('show'); err.textContent='';
-    const profile = { sex: document.getElementById('pmSexM').checked ? 'male' : 'female', age: parseInt(document.getElementById('pmAge').value,10), height: parseFloat(document.getElementById('pmHeight').value), weight: parseFloat(document.getElementById('pmWeight').value), targetWeight: parseFloat(document.getElementById('pmTargetWeight').value), activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value, dailyTarget: parseInt(document.getElementById('pmTargetManual').value,10) };
+    const profile = { sex: getSex(), age: parseInt(document.getElementById('pmAge').value,10), height: parseFloat(document.getElementById('pmHeight').value), weight: parseFloat(document.getElementById('pmWeight').value), targetWeight: parseFloat(document.getElementById('pmTargetWeight').value), activity: document.getElementById('pmActivity').value, goal: document.getElementById('pmGoal').value, dailyTarget: parseInt(document.getElementById('pmTargetManual').value,10) };
     if(name.length < 2){ err.textContent='İsim en az 2 karakter olmalı.'; err.classList.add('show'); return; }
     if(!(profile.age>=10 && profile.age<=100)) { err.textContent='Yaş 10-100 arasında olmalı.'; err.classList.add('show'); return; }
     if(!(profile.height>=120 && profile.height<=230)) { err.textContent='Boy 120-230 cm arasında olmalı.'; err.classList.add('show'); return; }
@@ -2690,6 +2969,25 @@ function setupSettings(){
   document.querySelectorAll('[data-theme]').forEach(el=>{
     el.onclick = ()=>{ const t = el.getAttribute('data-theme'); applyTheme(t); if(msg){ msg.textContent = 'Tema kaydedildi.'; msg.classList.remove('err'); } };
   });
+  const sbUrl = document.getElementById('sbUrlInput');
+  const sbKey = document.getElementById('sbKeyInput');
+  if(sbUrl) sbUrl.value = SUPABASE_URL || '';
+  if(sbKey) sbKey.value = SUPABASE_ANON_KEY || '';
+  const saveSb = document.getElementById('saveSbConfig');
+  if(saveSb) saveSb.onclick = ()=>{
+    const url=(sbUrl?.value||'').trim().replace(/\/$/,'');
+    const key=(sbKey?.value||'').trim();
+    if(!/^https:\/\/.+\.supabase\.co$/i.test(url)){ if(msg){ msg.textContent='Geçerli bir Supabase URL gir (https://xxxx.supabase.co).'; msg.classList.add('err'); } return; }
+    if(key.length<20){ if(msg){ msg.textContent='Geçerli bir anon key gir.'; msg.classList.add('err'); } return; }
+    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url,key}));
+    location.reload();
+  };
+  const clearSb = document.getElementById('clearSbConfig');
+  if(clearSb) clearSb.onclick = ()=>{
+    if(!confirm('Bulut bağlantısını kaldırıp yerel moda dönmek istiyor musun? Hesap verilerin Supabase’de kalır.')) return;
+    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:'',key:''}));
+    location.reload();
+  };
   const exportBtn = document.getElementById('exportDataBtn');
   if(exportBtn) exportBtn.onclick = ()=>{
     try{
@@ -2705,11 +3003,11 @@ function setupSettings(){
   };
   const clearAllBtn = document.getElementById('clearAllBtn');
   if(clearAllBtn) clearAllBtn.onclick = ()=>{
-    if(!confirm('Bu cihazdaki tüm Kıvam hesapları ve kayıtları silinecek. Emin misin?')) return;
+    if(!confirm('Bu cihazdaki yerel Kıvam önbelleği silinecek. Buluttaki hesap verilerin korunacak ve tekrar indirilecek. Emin misin?')) return;
     try{
       localStorage.removeItem(APP_KEY);
       localStorage.removeItem(SESSION_KEY);
-      if(msg){ msg.textContent = 'Tüm veriler silindi.'; msg.classList.remove('err'); }
+      if(msg){ msg.textContent = 'Yerel önbellek silindi; bulut verileri korundu.'; msg.classList.remove('err'); }
       setTimeout(()=>{ close(); render(); }, 300);
     }catch(e){ if(msg){ msg.textContent = 'Silme işlemi başarısız.'; msg.classList.add('err'); } }
   };
@@ -2738,8 +3036,42 @@ function syncThemeCards(){
   document.querySelectorAll('[data-theme]').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-theme') === t); });
 }
 
+/* ===========================
+   PWA / ANA EKRANA EKLE
+   =========================== */
+let deferredInstallPrompt = null;
+function bindInstallButton(){
+  const b=document.getElementById('btnInstallApp');
+  if(!b) return;
+  b.hidden = !deferredInstallPrompt;
+  b.onclick = async ()=>{
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice=await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    b.hidden=true;
+    if(choice?.outcome==='accepted') setSyncStatus('✓ Ana ekrana eklendi');
+  };
+}
+function setupPWA(){
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('./sw.js').catch((e)=>console.warn('Service worker kaydı başarısız',e));
+  }
+  window.addEventListener('beforeinstallprompt',(e)=>{
+    e.preventDefault();
+    deferredInstallPrompt=e;
+    bindInstallButton();
+  });
+  window.addEventListener('appinstalled',()=>{ deferredInstallPrompt=null; bindInstallButton(); });
+  bindInstallButton();
+}
+
 applyTheme(loadTheme());
-render();
+cloudBootstrap();
+setupPWA();
+if(sb) sb.auth.onAuthStateChange((event)=>{
+  if(event==='SIGNED_OUT' && getSession()?.cloud){ clearSession(); render(); }
+});
 </script>
 </body>
 </html>
